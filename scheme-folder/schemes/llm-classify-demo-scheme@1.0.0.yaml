@@ -56,11 +56,12 @@ scheme:
         parents:
           - HIGH
         position: 0
-  embedded_marking:
-    - pattern: \(([^)]+)\)
-      template: '({marking}) '
-      auto_insert: every-paragraph
-  part_scope: until-next
+  part:
+    embedded:
+      - pattern: \(([^)]+)\)
+        template: '({marking}) '
+    governs: until-next
+    required: true
   render:
     default: default
     formats:
