@@ -61,3 +61,5 @@ testSuite:
       assertions:
         - { path: [result, overallVerdict], matcher: equals, value: pass }
         - { path: [result, markingRequirements, part], matcher: equals, value: false }
+        - { path: [result, unmarkedSpans], matcher: equals, value: [] }
+        - { path: [result, proceduralFlags], matcher: excludes, value: unmarked-text-present }
