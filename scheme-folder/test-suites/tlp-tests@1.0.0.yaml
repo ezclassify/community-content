@@ -147,3 +147,15 @@ testSuite:
       assertions:
         - { path: [valid], matcher: equals, value: true }
         - { path: [rendered], matcher: equals, value: 'TLP:CLEAR' }
+
+    - id: prose-without-markings-passes-with-parts-not-required
+      description: Text with no markings passes, and the scheme has no parts to require.
+      operation: auditDocument
+      input:
+        text: |-
+          Quarterly planning notes. The team met on Tuesday to review the schedule.
+          Nothing in this text carries a marking.
+        responseProfile: full
+      assertions:
+        - { path: [result, overallVerdict], matcher: equals, value: pass }
+        - { path: [result, markingRequirements, part], matcher: equals, value: false }
