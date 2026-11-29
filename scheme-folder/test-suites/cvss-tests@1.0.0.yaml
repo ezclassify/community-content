@@ -121,8 +121,8 @@ testSuite:
         - { path: [valid], matcher: equals, value: true }
         - { path: [rendered], matcher: equals, value: 'CVSS:3.1/AV:A/AC:H/PR:L/UI:R/S:U/C:L/I:N/A:N' }
 
-    - id: prose-without-markings-passes-with-parts-not-required
-      description: Text with no markings passes, and the scheme has no parts to require.
+    - id: prose-without-markings-is-unmarked-with-parts-not-required
+      description: Text with no markings is unmarked, and the scheme has no parts to require.
       operation: auditDocument
       input:
         text: |-
@@ -130,7 +130,7 @@ testSuite:
           Nothing in this text carries a marking.
         responseProfile: full
       assertions:
-        - { path: [result, overallVerdict], matcher: equals, value: pass }
+        - { path: [result, overallVerdict], matcher: equals, value: unmarked }
         - { path: [result, markingRequirements, part], matcher: equals, value: false }
         - { path: [result, unmarkedSpans], matcher: equals, value: [] }
         - { path: [result, proceduralFlags], matcher: excludes, value: unmarked-text-present }
