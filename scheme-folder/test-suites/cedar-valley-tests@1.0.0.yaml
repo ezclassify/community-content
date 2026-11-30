@@ -520,3 +520,17 @@ testSuite:
             - valid
           matcher: equals
           value: false
+
+    - id: marked-document-with-valid-part-passes
+      name: CONFIDENTIAL document with a valid portion passes
+      description: A valid banner and a valid portion mark leave nothing to complete.
+      operation: auditDocument
+      input:
+        text: |-
+          CONFIDENTIAL
+
+          (C) Enrollment figures for the spring term.
+        responseProfile: full
+      assertions:
+        - { path: [result, overallVerdict], matcher: equals, value: pass }
+        - { path: [result, proceduralFlags], matcher: excludes, value: marking-needs-completion }

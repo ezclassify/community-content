@@ -8,11 +8,15 @@ scheme:
     marking:
       singular: File Marking
       plural: File Markings
-  role_detection:
-    whole:
-      - long
-    part:
-      - short
+  whole:
+    read_in: [long]
+  part:
+    read_in: [short]
+    embedded:
+      - pattern: "\\(([^)]+)\\)"
+        template: '({marking}) '
+    leads: every-paragraph
+    required: true
   default_scope: marking
   scopes:
     - id: marking
@@ -505,10 +509,6 @@ scheme:
               category: allow_sharing_with
         - then:
             union: true
-  embedded_marking:
-    - pattern: "\\(([^)]+)\\)"
-      template: '({marking}) '
-      auto_insert: every-paragraph
   # Separators belong to the fields that write them: `//` between categories
   # and `/` between a category's values. A comma an author typed instead is
   # still read through separator_aliases: the tolerant pass substitutes the
