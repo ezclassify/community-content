@@ -244,6 +244,18 @@ export function summarize(run) {
  * @returns {Promise<{baseUrl: string, stop: () => Promise<void>}>}
  * @throws {LaneError} When the plan is unusable or the runtime does not start.
  */
+/** The address a runtime output line announces, from its JSON `listening` event. */
+function listeningAddress(line) {
+    try {
+        const event = JSON.parse(line);
+        if (event?.event === 'listening' && typeof event.address === 'string') return event.address;
+    } catch {
+        // Not a JSON event: fall through to the plain line.
+    }
+    // The plain-line match goes when the pinned runtime writes the JSON event.
+    return /listening on (\S+)/.exec(line)?.[1];
+}
+
 export async function launchStaged(planFile) {
     let plan;
     try {
@@ -273,10 +285,10 @@ export async function launchStaged(planFile) {
         const read = (chunk) => {
             for (const line of chunk.toString().split('\n')) {
                 lines.push(line);
-                const match = /listening on (\S+)/.exec(line);
-                if (match) {
+                const bound = listeningAddress(line);
+                if (bound) {
                     clearTimeout(timer);
-                    resolve(match[1]);
+                    resolve(bound);
                 }
             }
         };

@@ -3,7 +3,7 @@
  *
  * It answers like the real runtime: a health probe, the draft door and the
  * suite run. Every request is appended to the file `FAKE_LOG` names. It prints
- * the `listening on <address>` line the staged runtime prints. A suite named by
+ * the JSON `listening` event the staged runtime prints. A suite named by
  * `FAKE_FAIL` reports one failed case; `FAKE_REFUSE_DRAFTS=1` answers every
  * draft with the 422 an uncomposable draft gets.
  */
@@ -41,6 +41,14 @@ const server = createServer((request, response) => {
     });
 });
 server.listen(0, '127.0.0.1', () => {
-    console.log(`listening on 127.0.0.1:${server.address().port}`);
+    const address = `127.0.0.1:${server.address().port}`;
+    console.log(
+        JSON.stringify({
+            level: 'info',
+            event: 'listening',
+            message: `listening on ${address}`,
+            address,
+        }),
+    );
 });
 process.on('SIGTERM', () => server.close(() => process.exit(0)));
