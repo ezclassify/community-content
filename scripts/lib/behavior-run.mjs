@@ -238,24 +238,32 @@ export function summarize(run) {
 }
 
 /**
+ * The address a complete runtime output line announces, from its JSON
+ * `listening` event. A line that is not JSON may carry the plain
+ * `listening on <address>` an older pinned runtime prints; that fallback goes
+ * when every pin writes the JSON event.
+ */
+function listeningAddress(line) {
+    if (line.trimStart().startsWith('{')) {
+        try {
+            const event = JSON.parse(line);
+            if (event?.event === 'listening' && typeof event.address === 'string')
+                return event.address;
+        } catch {
+            // A malformed JSON line announces nothing.
+        }
+        return undefined;
+    }
+    return /listening on (\S+)/.exec(line)?.[1];
+}
+
+/**
  * Start the authoring runtime a stage plan describes and wait for it to listen.
  *
  * @param {string} planFile Path to the `stage.json` that `stage` printed.
  * @returns {Promise<{baseUrl: string, stop: () => Promise<void>}>}
  * @throws {LaneError} When the plan is unusable or the runtime does not start.
  */
-/** The address a runtime output line announces, from its JSON `listening` event. */
-function listeningAddress(line) {
-    try {
-        const event = JSON.parse(line);
-        if (event?.event === 'listening' && typeof event.address === 'string') return event.address;
-    } catch {
-        // Not a JSON event: fall through to the plain line.
-    }
-    // The plain-line match goes when the pinned runtime writes the JSON event.
-    return /listening on (\S+)/.exec(line)?.[1];
-}
-
 export async function launchStaged(planFile) {
     let plan;
     try {
@@ -282,18 +290,28 @@ export async function launchStaged(planFile) {
                 ),
             START_TIMEOUT_MS,
         );
-        const read = (chunk) => {
-            for (const line of chunk.toString().split('\n')) {
-                lines.push(line);
-                const bound = listeningAddress(line);
-                if (bound) {
-                    clearTimeout(timer);
-                    resolve(bound);
+        // A chunk can end mid-line, so each stream keeps its unfinished tail
+        // and only complete lines are read for the announcement.
+        const reader = () => {
+            let pending = '';
+            return (chunk) => {
+                pending += chunk.toString();
+                const end = pending.lastIndexOf('\n');
+                if (end < 0) return;
+                const complete = pending.slice(0, end).split('\n');
+                pending = pending.slice(end + 1);
+                for (const line of complete) {
+                    lines.push(line);
+                    const bound = listeningAddress(line);
+                    if (bound) {
+                        clearTimeout(timer);
+                        resolve(bound);
+                    }
                 }
-            }
+            };
         };
-        child.stdout.on('data', read);
-        child.stderr.on('data', read);
+        child.stdout.on('data', reader());
+        child.stderr.on('data', reader());
         child.on('error', (error) => {
             clearTimeout(timer);
             reject(new LaneError(`the staged authoring runtime cannot start: ${error.message}`));

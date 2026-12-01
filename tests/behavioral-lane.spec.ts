@@ -128,6 +128,12 @@ describe('the behavioral lane', () => {
     expect(new Set(result.requests.map((r) => r.session)).size).toBe(1)
   })
 
+  it('reads the listening address only from a complete line when the event arrives in pieces', async () => {
+    const result = await staged({ FAKE_SPLIT_LISTENING: '1' })
+    expect(result.code).toBe(0)
+    expect(result.requests.some((r) => r.url === '/v1/authoring/suites/run')).toBe(true)
+  })
+
   it('sends a suite its scheme and access policy as the draft, by text', async () => {
     const result = await staged()
     const drafts = result.requests.filter((r) => r.url === '/v1/sandbox/ctx')
