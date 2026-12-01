@@ -3,7 +3,12 @@
  *
  * It answers like the real runtime: a health probe, the draft door and the
  * suite run. Every request is appended to the file `FAKE_LOG` names. It prints
- * the JSON `listening` event the staged runtime prints. A suite named by
+ * the JSON `listening` event the staged runtime prints; `FAKE_SPLIT_LISTENING=1`
+ * writes that line in two pieces, broken inside the address, and
+ * `FAKE_DECOY_LISTENING=1` first prints a JSON line of another event whose
+ * message also reads `listening on`. `FAKE_CRASH` makes it print that text to
+ * stderr in two pieces, broken inside the first multi-byte character, and exit
+ * 3 without listening. A suite named by
  * `FAKE_FAIL` reports one failed case; `FAKE_REFUSE_DRAFTS=1` answers every
  * draft with the 422 an uncomposable draft gets.
  */
@@ -40,15 +45,38 @@ const server = createServer((request, response) => {
         return send(404, { error: 'not_found' });
     });
 });
-server.listen(0, '127.0.0.1', () => {
-    const address = `127.0.0.1:${server.address().port}`;
-    console.log(
-        JSON.stringify({
+
+/** Print `FAKE_CRASH` to stderr in two pieces, cut inside its first multi-byte character, then exit 3. */
+function crash() {
+    const bytes = Buffer.from(process.env.FAKE_CRASH, 'utf8');
+    const wide = bytes.findIndex((byte) => byte >= 0x80);
+    const cut = wide < 0 ? bytes.length >> 1 : wide + 1;
+    process.exitCode = 3;
+    process.stderr.write(bytes.subarray(0, cut), () =>
+        setTimeout(() => process.stderr.write(bytes.subarray(cut)), 100),
+    );
+}
+
+if (process.env.FAKE_CRASH !== undefined) crash();
+else
+    server.listen(0, '127.0.0.1', () => {
+        const address = `127.0.0.1:${server.address().port}`;
+        if (process.env.FAKE_DECOY_LISTENING)
+            process.stdout.write(
+                `${JSON.stringify({ level: 'info', event: 'metrics', message: 'listening on 127.0.0.1:1 for metrics' })}\n`,
+            );
+        const line = `${JSON.stringify({
             level: 'info',
             event: 'listening',
             message: `listening on ${address}`,
             address,
-        }),
-    );
-});
+        })}\n`;
+        if (!process.env.FAKE_SPLIT_LISTENING) return process.stdout.write(line);
+        // Break after the address's host so the first piece alone holds a
+        // `listening on` text whose next word runs into the JSON that follows it.
+        const cut = line.lastIndexOf('127.0.0.1:') + '127.0.0.1:'.length;
+        process.stdout.write(line.slice(0, cut), () =>
+            setTimeout(() => process.stdout.write(line.slice(cut)), 100),
+        );
+    });
 process.on('SIGTERM', () => server.close(() => process.exit(0)));

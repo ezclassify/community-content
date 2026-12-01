@@ -238,24 +238,34 @@ export function summarize(run) {
 }
 
 /**
+ * The address a complete runtime output line announces, from its JSON
+ * `listening` event. A line that is not JSON may carry the plain
+ * `listening on <address>` an older pinned runtime prints; that fallback goes
+ * when every pin writes the JSON event. Only newline-terminated lines are read,
+ * so an announcement the runtime never finishes with a newline is not seen and
+ * startup times out.
+ */
+function listeningAddress(line) {
+    if (line.trimStart().startsWith('{')) {
+        try {
+            const event = JSON.parse(line);
+            if (event?.event === 'listening' && typeof event.address === 'string')
+                return event.address;
+        } catch {
+            // A malformed JSON line announces nothing.
+        }
+        return undefined;
+    }
+    return /listening on (\S+)/.exec(line)?.[1];
+}
+
+/**
  * Start the authoring runtime a stage plan describes and wait for it to listen.
  *
  * @param {string} planFile Path to the `stage.json` that `stage` printed.
  * @returns {Promise<{baseUrl: string, stop: () => Promise<void>}>}
  * @throws {LaneError} When the plan is unusable or the runtime does not start.
  */
-/** The address a runtime output line announces, from its JSON `listening` event. */
-function listeningAddress(line) {
-    try {
-        const event = JSON.parse(line);
-        if (event?.event === 'listening' && typeof event.address === 'string') return event.address;
-    } catch {
-        // Not a JSON event: fall through to the plain line.
-    }
-    // The plain-line match goes when the pinned runtime writes the JSON event.
-    return /listening on (\S+)/.exec(line)?.[1];
-}
-
 export async function launchStaged(planFile) {
     let plan;
     try {
@@ -272,39 +282,56 @@ export async function launchStaged(planFile) {
         stdio: ['ignore', 'pipe', 'pipe'],
     });
     const lines = [];
+    // Each stream decodes as UTF-8 across chunk boundaries and keeps its
+    // unfinished tail, since a chunk can end mid-character or mid-line. Only
+    // complete lines are read for the announcement; the tails still join the
+    // output a startup failure reports.
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    const tails = { stdout: '', stderr: '' };
+    const output = () =>
+        [...lines, ...Object.values(tails).filter((tail) => tail !== '')].join(' | ');
+    let settled = false;
     const address = await new Promise((resolve, reject) => {
         const timer = setTimeout(
             () =>
                 reject(
                     new LaneError(
-                        `the staged authoring runtime did not start in time: ${lines.join(' | ')}`,
+                        `the staged authoring runtime did not start in time: ${output()}`,
                     ),
                 ),
             START_TIMEOUT_MS,
         );
-        const read = (chunk) => {
-            for (const line of chunk.toString().split('\n')) {
+        const read = (stream) => (chunk) => {
+            // Once the runtime listens its output is only drained, so a long
+            // run's logs are neither kept nor parsed.
+            if (settled) return;
+            const text = tails[stream] + chunk;
+            const end = text.lastIndexOf('\n');
+            tails[stream] = text.slice(end + 1);
+            if (end < 0) return;
+            for (const line of text.slice(0, end).split('\n')) {
                 lines.push(line);
                 const bound = listeningAddress(line);
                 if (bound) {
+                    settled = true;
                     clearTimeout(timer);
                     resolve(bound);
+                    return;
                 }
             }
         };
-        child.stdout.on('data', read);
-        child.stderr.on('data', read);
+        child.stdout.on('data', read('stdout'));
+        child.stderr.on('data', read('stderr'));
         child.on('error', (error) => {
             clearTimeout(timer);
             reject(new LaneError(`the staged authoring runtime cannot start: ${error.message}`));
         });
-        child.on('exit', (code) => {
+        // `close` comes after both pipes have drained, so the runtime's last
+        // words are in the report even when they end without a newline.
+        child.on('close', (code) => {
             clearTimeout(timer);
-            reject(
-                new LaneError(
-                    `the staged authoring runtime exited with ${code}: ${lines.join(' | ')}`,
-                ),
-            );
+            reject(new LaneError(`the staged authoring runtime exited with ${code}: ${output()}`));
         });
     }).catch((error) => {
         child.kill('SIGKILL');
@@ -314,7 +341,7 @@ export async function launchStaged(planFile) {
         baseUrl: `http://${address}`,
         stop: () =>
             new Promise((resolve) => {
-                child.removeAllListeners('exit');
+                child.removeAllListeners('close');
                 child.once('exit', () => resolve());
                 child.kill('SIGTERM');
             }),

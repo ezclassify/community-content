@@ -128,6 +128,30 @@ describe('the behavioral lane', () => {
     expect(new Set(result.requests.map((r) => r.session)).size).toBe(1)
   })
 
+  it('reads the listening address only from a complete line when the event arrives in pieces', async () => {
+    const result = await staged({ FAKE_SPLIT_LISTENING: '1' })
+    expect(result.code).toBe(0)
+    expect(result.requests.some((r) => r.url === '/v1/authoring/suites/run')).toBe(true)
+  })
+
+  it('reads the address from the listening event, not from another JSON line that mentions one', async () => {
+    const result = await staged({ FAKE_DECOY_LISTENING: '1' })
+    expect(result.code).toBe(0)
+    expect(result.requests.some((r) => r.url === '/v1/authoring/suites/run')).toBe(true)
+  })
+
+  it("reports the runtime's last output when it exits before listening, even without a final newline", async () => {
+    const result = await staged({ FAKE_CRASH: 'runtime panicked: no license' })
+    expect(result.code).toBe(1)
+    expect(result.err).toContain('exited with 3: runtime panicked: no license')
+  })
+
+  it('reports multi-byte runtime output intact when a character spans two chunks', async () => {
+    const result = await staged({ FAKE_CRASH: 'schéma refusé ✓\n' })
+    expect(result.code).toBe(1)
+    expect(result.err).toContain('exited with 3: schéma refusé ✓')
+  })
+
   it('sends a suite its scheme and access policy as the draft, by text', async () => {
     const result = await staged()
     const drafts = result.requests.filter((r) => r.url === '/v1/sandbox/ctx')
