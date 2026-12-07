@@ -33,9 +33,14 @@ confirm availability with a maintainer. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Installing a scheme
 
-Schemes are content. They go into an EzClassify application, which is what
-runs them. The npm package is the authored source of the published schemes,
-for reading, diffing, and tooling:
+Schemes are plain YAML. To run them, put the files from `scheme-folder/` in
+the content folder of an EzClassify runtime (`EZCLASSIFY_CONTENT_DIR`) and
+restart it. Community content is unsigned, so the runtime loads it as local
+content and records each document's SHA-256 digest when it starts. Every
+release lists the expected digests in a `SHA256SUMS` file (`dist/SHA256SUMS` in
+the npm package) so you can compare. The content is Apache-2.0: copy it, edit
+it, or fork it under your own ids. The npm package is the authored source of
+the published schemes, for reading, diffing, and tooling:
 
 ```bash
 npm install @ezclassify/schemes

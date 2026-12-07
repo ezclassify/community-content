@@ -10,6 +10,7 @@
  * so nothing here writes to the checked-in tree.
  */
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
@@ -225,6 +226,43 @@ describe('npm run build', () => {
     ) as { testSuite: { id: string; cases: unknown[] } }
     expect(Object.keys(compiled)).toEqual(['testSuite'])
     expect(compiled.testSuite.cases.length).toBeGreaterThan(0)
+  })
+
+  it('lists the digest of every definition file in SHA256SUMS', () => {
+    const root = repoWithMutableFolder()
+    expect(run('scripts/write-sha256sums.mjs', [], root).code).toBe(0)
+    const listed = fs
+      .readFileSync(path.join(root, 'dist', 'SHA256SUMS'), 'utf8')
+      .trimEnd()
+      .split('\n')
+    const dirs = ['schemes', 'guides', 'accesses', 'crosswalks', 'contexts']
+    const files = dirs.flatMap((dir) =>
+      fs.readdirSync(path.join(root, 'scheme-folder', dir)).map((name) => `${dir}/${name}`),
+    )
+    expect(listed.map((line) => line.slice(66)).sort()).toEqual(files.sort())
+    expect(listed.map((line) => line.slice(66))).toEqual(
+      listed.map((line) => line.slice(66)).sort(),
+    )
+    for (const line of listed) {
+      const [digest, name] = [line.slice(0, 64), line.slice(66)]
+      const bytes = fs.readFileSync(path.join(root, 'scheme-folder', name))
+      expect(digest).toBe(createHash('sha256').update(bytes).digest('hex'))
+    }
+  })
+
+  it('changes the SHA256SUMS line when a definition file changes', () => {
+    const root = repoWithMutableFolder()
+    const sums = path.join(root, 'dist', 'SHA256SUMS')
+    run('scripts/write-sha256sums.mjs', [], root)
+    const before = fs.readFileSync(sums, 'utf8')
+    fs.appendFileSync(path.join(root, 'scheme-folder', 'schemes', 'tlp@2.0.0.yaml'), '# edited\n')
+    run('scripts/write-sha256sums.mjs', [], root)
+    const changed = fs
+      .readFileSync(sums, 'utf8')
+      .split('\n')
+      .filter((line, i) => line !== before.split('\n')[i])
+    expect(changed).toHaveLength(1)
+    expect(changed[0]).toContain('schemes/tlp@2.0.0.yaml')
   })
 
   it('refuses to compile an invalid suite', () => {
