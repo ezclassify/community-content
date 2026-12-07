@@ -109,7 +109,7 @@ describe('Cedar Valley teaching suites', () => {
     expect(checks('cedar-valley-tests', 'disjoint-schools-do-not-broaden-access')).toContainEqual({
       path: ['errors'],
       matcher: 'contains',
-      value: { constraintId: 'school-intersection-must-not-empty' },
+      value: { constraintId: 'school-intersection-must-not-be-empty' },
     })
     for (const [id, constraintId] of [
       ['financial-information-has-confidential-floor', 'financial-information-is-confidential'],

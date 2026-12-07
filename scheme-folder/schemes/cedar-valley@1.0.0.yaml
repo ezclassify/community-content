@@ -448,7 +448,7 @@ scheme:
       target: CEDAR_VALLEY_DISTRICT
       explanation: >-
         Choosing Internal, Confidential, or Restricted adds the implicit Cedar Valley District recipient. All protection levels remain available before a recipient is present.
-    - id: school-intersection-must-not-empty
+    - id: school-intersection-must-not-be-empty
       name: School Intersection Must Not Be Empty
       when:
         all:

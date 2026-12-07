@@ -153,7 +153,7 @@ testSuite:
             - errors
           matcher: contains
           value:
-            constraintId: school-intersection-must-not-empty
+            constraintId: school-intersection-must-not-be-empty
     - id: compact-p
       operation: process
       input:

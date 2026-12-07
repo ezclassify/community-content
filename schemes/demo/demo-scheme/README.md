@@ -7,7 +7,7 @@ A generic two-category scheme, three levels and two controls, with the marking g
 ## Worked example
 
 ```text
-Rules:   demo-data-guide ip_addr, facility
+Rules:   demo-data-guide ip-address, facility
 Marking: LEVEL-C//CTRL-LOC
 
 Rules:   comms-guide frequency, callsign

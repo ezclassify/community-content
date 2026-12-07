@@ -36,13 +36,13 @@ testSuite:
       assertions:
         - path: []
           matcher: contains
-          value: { rule: { id: ip_addr } }
+          value: { rule: { id: ip-address } }
         - path: []
           matcher: contains
           value: { rule: { id: facility } }
         - path: []
           matcher: contains
-          value: { rule: { id: geo_coords } }
+          value: { rule: { id: geo-coordinates } }
 
     - id: sample-paragraph-finds-comms-rules
       operation: guideScan
@@ -65,7 +65,7 @@ testSuite:
       operation: guideEvaluate
       input:
         guideId: demo-data-guide
-        ruleIds: [ip_addr, facility]
+        ruleIds: [ip-address, facility]
       assertions:
         - { path: [aggregatedMarking], matcher: equals, value: LEVEL-C//CTRL-LOC }
 
