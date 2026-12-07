@@ -15,29 +15,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// README: the compiled wire-format JSON, one file per scheme.
-import tlp from '@ezclassify/schemes/tlp@2.0.0.json' with { type: 'json' };
-
-assert.equal(
-    typeof tlp.scheme,
-    'object',
-    'the compiled artifact wraps the document in a `scheme` envelope',
-);
-assert.equal(tlp.scheme.id, 'tlp', `scheme id: expected tlp, got ${tlp.scheme.id}`);
-assert.equal(
-    tlp.scheme.version,
-    '2.0.0',
-    `scheme version: expected 2.0.0, got ${tlp.scheme.version}`,
-);
-console.log('compiled:', tlp.scheme.id, tlp.scheme.version);
-
-// README: the context index ships alongside the schemes.
-const { default: contexts } = await import('@ezclassify/schemes/contexts.json', {
-    with: { type: 'json' },
-});
-assert.ok(Array.isArray(contexts.contexts), 'contexts.json holds a `contexts` array');
-console.log('contexts:', contexts.contexts.length, 'published');
-
 // README: each scheme's authored YAML is exported as a string, byte-identical
 // to the source. The README sells these as the authored document itself, so
 // assert the whole bytes rather than an opening token. This runs against the

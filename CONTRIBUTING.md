@@ -27,7 +27,7 @@ cd community-content
 npm install
 npm run validate  # schema, folder and test suite checks
 npm test          # repository specs
-npm run build     # compile every scheme to dist/schemes/
+npm run build     # validate, then build the package
 ```
 
 Every command above runs on a clean clone with no EzClassify license, no
@@ -43,7 +43,7 @@ citations live under `schemes/<family>/<id>/`.
 | --------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Validate        | `npm run validate`      | Checks every definition against its published JSON Schema with `@ezclassify/validator`, checks the manifest against the files on disk, and checks every test suite against the published suite schema and against the definitions this folder holds. Shape and bookkeeping only: nothing here evaluates a rule. |
 | Format manifest | `npm run fmt`           | Rewrites [`scheme-folder/scheme-folder.yaml`](scheme-folder/scheme-folder.yaml) to index every definition on disk, and renames files to `<id>@<version>.yaml`. Run it after adding or renaming a scheme.                                                                                                        |
-| Build           | `npm run build`         | Compiles every scheme to `dist/schemes/<id>@<version>.json` plus `contexts.json`, and every test suite to `dist/test-suites/`. That `dist/` is what ships in the `@ezclassify/schemes` npm package.                                                                                                             |
+| Build           | `npm run build`         | Runs `validate`, compiles every test suite to `dist/test-suites/`, and builds the YAML string exports under `dist/lib/`. That `dist/` is what ships in the `@ezclassify/schemes` npm package.                                                                                                             |
 | Test            | `npm test`              | Runs Vitest across the repository specs (`npm run test:verbose` for serial verbose).                                                                                                                                                                                                                            |
 | Test suites     | `npm run test:behavior` | Sends every test suite and the definitions it composes to an EzClassify authoring runtime and reports the runtime's verdicts. Maintainer CI runs it on a private runtime; see below.                                                                                                                            |
 | Clean           | `npm run clean`         | Remove build/test artifacts (`:cache` cache-only, `:deep` everything).                                                                                                                                                                                                                                          |

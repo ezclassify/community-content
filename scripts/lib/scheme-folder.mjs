@@ -10,7 +10,7 @@
  * `scheme-folder/test-suites/` to check their asserted outcomes.
  * See CONTRIBUTING.md.
  *
- * The three folder commands (`validate`, `fmt`, `build`) share this module so
+ * The folder commands (`validate`, `fmt`) share this module so
  * they cannot disagree about what the folder holds.
  * @module
  */
@@ -70,11 +70,6 @@ export function compareVersions(a, b) {
     return semver.compare(a, b);
 }
 
-/** Highest version in a list, by {@link compareVersions}. */
-export function highestVersion(versions) {
-    return [...versions].sort(compareVersions).at(-1);
-}
-
 /**
  * List the definition files in one type directory, sorted by filename.
  *
@@ -100,37 +95,6 @@ export function listTypeDirFiles(folder, dir) {
  */
 export function readManifest(folder) {
     return parseDocument(path.join(folder, MANIFEST_FILENAME));
-}
-
-/**
- * Read every definition on disk, grouped by kind.
- *
- * Each entry carries the bare definition as `doc` and the file's parsed
- * document, envelope included, as `document`. Shape validation is the caller's business; this is a
- * reader, not a gate.
- *
- * @param {string} folder Scheme-folder root.
- * @returns {Record<string, Array<{id: string, version: string, file: string, fileName: string, doc: Record<string, unknown>, document: Record<string, unknown>}>>}
- *   Keyed by kind.
- */
-export function readDefinitions(folder) {
-    const out = {};
-    for (const { kind, dir } of TYPE_DIRS) {
-        out[kind] = [];
-        for (const file of listTypeDirFiles(folder, dir)) {
-            const parsed = parseDocument(file);
-            const doc = unwrapDefinition(parsed, kind);
-            out[kind].push({
-                id: doc.id,
-                version: doc.version,
-                file,
-                fileName: path.basename(file),
-                doc,
-                document: parsed,
-            });
-        }
-    }
-    return out;
 }
 
 /**

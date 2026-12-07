@@ -34,47 +34,23 @@ confirm availability with a maintainer. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Installing a scheme
 
 Schemes are content. They go into an EzClassify application, which is what
-runs them.
-
-The npm package provides compiled JSON content for tooling:
+runs them. The npm package is the authored source of the published schemes,
+for reading, diffing, and tooling:
 
 ```bash
 npm install @ezclassify/schemes
 ```
 
-Every scheme, guide, access policy, and crosswalk in the catalog is compiled to
-its own file, alongside a Context index:
-
-```text
-dist/schemes/
-  tlp@2.0.0.json
-  cvss@3.1.0.json
-  cvss-v4@4.0.0.json
-  cvss-31-to-40@1.0.0.crosswalk.json
-  cvss-40-to-31@1.0.0.crosswalk.json
-  cedar-valley-guide@1.0.0.guide.json
-  cedar-valley-access@1.0.0.access.json
-  contexts.json
-  ...
-```
-
-The files are plain JSON, so non-Node tools can read or copy them without
-executing JavaScript.
-
-For production REST and MCP deployments, an administrator installs verified
-artifacts in the runtime's artifact repository and supplies a published Context
-to the application. Studio-managed deployments receive community schemes
-through the signed catalog delivery workflow. Follow the
-[runtime installation guide](https://ezclassify.com/docs/deploy-docker) for
-deployment setup. Studio licensees receive the installation and catalog
-onboarding guides with their delivery.
+For deployment setup, follow the
+[runtime installation guide](https://ezclassify.com/docs/deploy-docker).
+Studio licensees receive the installation and catalog onboarding guides with
+their delivery.
 
 ### Reading the authored YAML
 
-Each scheme also has a subpath export carrying its authored YAML as a string,
-byte-identical to the file in this repository. This is for a consumer who
-wants the source document rather than the compiled JSON, to diff it against a
-local copy or feed it to their own tooling:
+Each scheme has a subpath export carrying its authored YAML as a string,
+byte-identical to the file in this repository. Diff it against a local copy or
+feed it to your own tooling:
 
 ```js
 import { tlpSchemeYaml } from '@ezclassify/schemes/tlp';
@@ -88,8 +64,8 @@ every published scheme. The package has no runtime dependencies.
 
 ## API reference
 
-The [package and content API guide](docs/API.md) covers YAML exports, compiled
-documents, Contexts, and behavior suites, with a separate maintainer source
+The [package and content API guide](docs/API.md) covers YAML exports and
+behavior suites, with a separate maintainer source
 reference for package modules and scripts.
 
 ## Catalog

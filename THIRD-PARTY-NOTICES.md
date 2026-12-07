@@ -10,10 +10,10 @@ Beyond that there is no first-party runtime dependency. This package ships
 scheme documents; the engine that reads them is supplied by the consuming
 application and is not pinned here.
 
-What ships in the published tarball is a tree of compiled `scheme.json` data
-documents under `dist/schemes/`, plus the compiled JavaScript and type
-declarations of the package entry points under `dist/lib/`. The data documents
-are EzClassify authored classification-scheme definitions. The entry points are
+What ships in the published tarball is the compiled JavaScript and type
+declarations of the package entry points under `dist/lib/`, and the compiled
+behavior suites under `dist/test-suites/`. The entry points export
+EzClassify authored classification-scheme definitions as strings. They are
 EzClassify authored source, compiled from `src/`; they import nothing beyond
 the Node built-ins.
 

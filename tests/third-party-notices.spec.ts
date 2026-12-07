@@ -33,7 +33,7 @@ describe('THIRD-PARTY-NOTICES.md', () => {
   })
 
   it('describes both halves of what the tarball ships', () => {
-    expect(notices).toContain('dist/schemes/')
+    expect(notices).toContain('dist/test-suites/')
     expect(notices).toContain('dist/lib/')
   })
 

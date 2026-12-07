@@ -86,13 +86,13 @@ soc --> UC4
 
 ## Workflow Sequence (Text UML)
 
-The calls below are EzClassify CLI commands run against this scheme's compiled
-JSON (`--scheme dist/schemes/tlp@2.0.0.json`). Each reply is the CLI's actual output. Aggregation keeps the most restrictive level.
+The calls below are REST operations on a Context that carries this scheme
+(`tlp@2.0.0`): `scheme/process` and `scheme/aggregate`. Each reply is the runtime's actual output. Aggregation keeps the most restrictive level.
 
 ```plantuml
 @startuml
 actor "CERT Analyst" as cert
-participant "ezclassify CLI\n(tlp@2.0.0)" as cli
+participant "EzClassify runtime\n(tlp@2.0.0)" as cli
 actor "Threat Intel Analyst" as intel
 actor "ISAC Member" as isac
 actor "SOC Manager" as soc

@@ -6,13 +6,13 @@ The [ezclassify/contracts](https://github.com/ezclassify/contracts) repository p
 `@ezclassify/schemas`, which defines valid document structure. EzClassify Runtime
 evaluates Scheme, Guide, Access, and Context behavior. Each scheme directory
 owns its domain data, cited source provenance, version, examples, and tests.
-Repository validators and bundlers enforce the common folder contract; they
+Repository validators enforce the common folder contract; they
 do not redefine engine semantics.
 
 ## Generated code
 
-Published scheme bundles and catalogs are generated from the committed scheme
-folder. Build output is reproducible and remains untracked. The test suites in
+Published package output is generated from the committed scheme folder. Build
+output is reproducible and remains untracked. The test suites in
 [`scheme-folder/test-suites/`](scheme-folder/test-suites/) are authored YAML; the build compiles them to JSON
 under `dist/test-suites/` and does not change what they assert.
 
@@ -35,9 +35,7 @@ package gets a directory here, a [`vite.config.ts`](vite.config.ts) entry, and a
 in [`package.json`](package.json). The published package has no production dependencies, and
 nothing belongs in `dependencies`.
 
-Consumers who prefer the compiled wire format read the JSON under
-`dist/schemes/` through the `./*` export instead. Both paths describe the same
-authored scheme; neither is a fork of the other. Test suite consumers read
+Consumers of the behavior suites read
 `./test-suites.json` for the policy each suite qualifies (its access policy,
 else its first guide, else its scheme) and `./test-suites/*` for the compiled
 suites. A suite that runs a crosswalk qualifies no policy, and its index entry
