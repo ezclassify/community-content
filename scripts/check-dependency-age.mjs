@@ -18,21 +18,46 @@
  * versions that would be installed, including transitive ones, which is the set
  * that actually matters.
  *
- * The gate judges what a change brings into the tree. A package inside the
- * window that the base lockfile already holds, with the same version and the
- * same integrity, is not entering in this change and is admitted without a
- * query; it was judged when it entered. Without a readable base this admits
- * nothing.
+ * The gate judges what a change brings into the tree. An npm artifact is
+ * identified by its name, version, registry origin and integrity, so two
+ * records that differ in any of those are two artifacts and each is checked. An
+ * artifact inside the window that the base lockfile already holds with that same
+ * identity is not entering in this change and is admitted without a query; it
+ * was judged when it entered. Without a readable base this admits nothing.
  *
- * A package inside the window is otherwise admitted when it is a security fix
- * for the version it replaces. The replaced version is the one the same
- * lockfile locks on the base ref (`--base-ref`, read through the merge base with
- * HEAD). OSV is asked about the replaced version and the new one; the new
- * version is admitted when the old one has at least one advisory and the new one
- * has none. Withdrawn advisories are ignored. A new package, an unreadable base
- * lockfile, a missing base ref or an advisory source that cannot answer leaves
- * the package refused. OSV is asked only about packages that are inside the
- * window.
+ * An artifact inside the window is otherwise admitted only as a security fix,
+ * and only on affirmative evidence. The replaced versions are those this same
+ * lockfile held on the base, from the candidate's registry origin, and no longer
+ * holds; no other lockfile is consulted. The candidate needs an integrity and a
+ * semantic version (npm orders versions as semver, `scripts/lib/semver.mjs`).
+ * OSV supplies the records for each replaced version; a record without
+ * `affected` is completed from `GET /v1/vulns/{id}` and that detail is validated
+ * like a query record. Withdrawn records are dropped. An advisory counts when an
+ * `affected` entry names exactly this package and the npm ecosystem and contains
+ * the replaced version by this gate's own evaluation of `versions` and ranges.
+ * At least one advisory must count, and for each the evidence is the `fixed`
+ * event that closes the SEMVER or ECOSYSTEM interval containing the replaced
+ * version, at or below the candidate, with the candidate outside every range and
+ * `versions` list of every entry for this package in that advisory. An open
+ * interval, `last_affected`, `limit`, a GIT range, a `versions` list alone, an
+ * event that is not semver or a range with no `introduced` event gives no
+ * evidence and the advisory is unresolved, which refuses. An advisory is
+ * unrelated only when a complete valid record shows no entry for this package
+ * containing the replaced version. OSV must also hold no active advisory for the
+ * candidate. The admission line names each advisory with the fixed version that
+ * covers the candidate. A new package, an unreadable base, no base, or an OSV
+ * answer that is malformed or incomplete (wrong envelope, bad continuation
+ * token, too many pages, unreachable) leaves the package refused. OSV is asked
+ * only about artifacts that are inside the window.
+ *
+ * The base is the merge base of HEAD and `--base-ref`. With no base ref flag,
+ * env or `BASE_SHA`, the base is read from the CI event file named by
+ * `GITHUB_EVENT_PATH`: `pull_request.base.sha` for pull request events, `before`
+ * for push events (an all-zero or malformed value is ignored). That exact commit
+ * is used, never the moving tip of a branch, and is fetched by SHA from `origin`
+ * when the checkout lacks it. When it cannot be read there is no base.
+ * The package-lock records an integrity for every registry package, so the
+ * identity check always has one.
  *
  * Usage:
  *
@@ -45,7 +70,7 @@
  * `EZCLASSIFY_DEPENDENCY_AGE_FIRST_PARTY_REGISTRIES` (comma-separated origins
  * trusted to serve `@ezclassify/*`; see `resolveFirstPartyRegistries`),
  * `EZCLASSIFY_DEPENDENCY_AGE_BASE_REF` (the pull request's base commit;
- * `BASE_SHA` is used when it is absent), and
+ * `BASE_SHA`, then the CI event file, are used when it is absent), and
  * `EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API` (the OSV endpoint).
  * @module
  */
@@ -55,6 +80,7 @@ import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { nameFromLockfilePath } from './lib/lockfile.mjs';
+import { compareSemver, parseSemver } from './lib/semver.mjs';
 
 /**
  * Default quarantine window. A week is long enough that a malicious release has
@@ -96,6 +122,9 @@ const MAX_ATTEMPTS = 3;
 
 /** The OSV API, which answers which advisories affect one exact version. */
 const DEFAULT_ADVISORY_API = 'https://api.osv.dev';
+
+/** OSV's name for the npm ecosystem. */
+const OSV_ECOSYSTEM = 'npm';
 
 /** Pages of advisories read for one version before the answer is called malformed. */
 const MAX_ADVISORY_PAGES = 10;
@@ -155,11 +184,13 @@ function resolveAdvisoryApi(options) {
     return raw.replace(/\/+$/, '');
 }
 
+/** The explicitly configured base ref, or undefined. */
 function resolveBaseRef(options) {
     return (
         options['base-ref'] ||
         process.env['EZCLASSIFY_DEPENDENCY_AGE_BASE_REF'] ||
-        process.env['BASE_SHA']
+        process.env['BASE_SHA'] ||
+        undefined
     );
 }
 
@@ -253,8 +284,9 @@ function readConfiguredFirstPartyRegistry() {
  * verifiably first-party.
  *
  * Skips the root entry, workspace packages and links, and git/file
- * dependencies (nothing to ask a registry about). Keyed by `name@version` so
- * a package pinned at two versions is checked at both.
+ * dependencies (nothing to ask a registry about). Keyed by `name@version`,
+ * registry origin and integrity, so a package pinned at two versions, or locked
+ * twice with different bytes, is checked at each.
  *
  * `resolved` is only consulted for the registry origin, never as a filter: a
  * lockfile written with `--package-lock-only` omits `resolved` on most
@@ -294,7 +326,8 @@ function collectThirdPartyPackages(lockfile, defaultRegistry, firstPartyRegistri
         // package literally named @ezclassify/* served from anywhere else is
         // not exempt; a matching name alone proves nothing about its origin.
         if (isFirstPartyName && servedByFirstPartyRegistry) continue;
-        entries.set(`${name}@${entry.version}`, {
+        // An artifact is its name, version, registry origin and integrity.
+        entries.set(`${name}@${entry.version} ${registry} ${entry.integrity ?? ''}`, {
             name,
             version: entry.version,
             registry,
@@ -368,87 +401,332 @@ async function fetchPublishTimes(registry, name) {
     throw lastTransportError;
 }
 
-/**
- * Ids of the advisories OSV records against one exact version, withdrawn ones
- * left out. An answer that is not the documented shape throws, so a broken
- * source can never read as "no advisories".
- */
-async function fetchAdvisoryIds(advisoryApi, name, version) {
-    const what = `advisories for ${name}@${version}`;
-    const ids = new Set();
-    let pageToken;
-    for (let page = 0; page < MAX_ADVISORY_PAGES; page += 1) {
-        let response;
-        try {
-            response = await fetch(`${advisoryApi}/v1/query`, {
-                method: 'POST',
-                headers: { 'accept': 'application/json', 'content-type': 'application/json' },
-                body: JSON.stringify({
-                    version,
-                    package: { name, ecosystem: 'npm' },
-                    ...(pageToken === undefined ? {} : { page_token: pageToken }),
-                }),
-                signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-            });
-        } catch (cause) {
-            throw new Error(
-                `could not reach ${advisoryApi} for ${what}: ${cause instanceof Error ? cause.message : String(cause)}`,
-                { cause },
-            );
-        }
-        if (!response.ok) {
-            throw new Error(`${advisoryApi} answered ${response.status} for ${what}`);
-        }
-        let document;
-        try {
-            document = await response.json();
-        } catch {
-            throw new Error(`${advisoryApi} sent a malformed answer for ${what}`);
-        }
-        const vulns = document?.vulns ?? [];
-        if (document === null || typeof document !== 'object' || !Array.isArray(vulns)) {
-            throw new Error(`${advisoryApi} sent a malformed answer for ${what}`);
-        }
-        for (const vuln of vulns) {
-            if (typeof vuln?.id !== 'string') {
-                throw new Error(`${advisoryApi} sent an advisory without an id for ${what}`);
-            }
-            if (vuln.withdrawn === undefined) ids.add(vuln.id);
-        }
-        pageToken = document.next_page_token;
-        if (typeof pageToken !== 'string' || pageToken === '') return ids;
+/** One request to the advisory source, bounded by the per-request timeout. */
+async function advisoryRequest(url, what, body) {
+    let response;
+    try {
+        response = await fetch(url, {
+            ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
+            headers: {
+                accept: 'application/json',
+                ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+            },
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+    } catch (cause) {
+        throw new Error(
+            `could not reach ${url} for ${what}: ${cause instanceof Error ? cause.message : String(cause)}`,
+            { cause },
+        );
     }
-    throw new Error(`${advisoryApi} sent more than ${MAX_ADVISORY_PAGES} pages for ${what}`);
+    if (!response.ok) throw new Error(`${url} answered ${response.status} for ${what}`);
+    try {
+        return await response.json();
+    } catch {
+        throw new Error(`${url} sent a malformed answer for ${what}`);
+    }
+}
+
+function isPlainObject(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** True for a withdrawn record; a `withdrawn` that is not a string is malformed. */
+function isWithdrawn(record, malformed) {
+    if (record.withdrawn === undefined) return false;
+    if (typeof record.withdrawn !== 'string') {
+        throw malformed(`${record.id} has a malformed withdrawn time`);
+    }
+    return true;
+}
+
+/** `affected`, when present, is a list of objects. */
+function validateAffected(record, malformed) {
+    if (
+        record.affected !== undefined &&
+        (!Array.isArray(record.affected) || !record.affected.every(isPlainObject))
+    ) {
+        throw malformed(`${record.id} has a malformed affected list`);
+    }
+}
+
+/** One full record from `GET /v1/vulns/{id}`. */
+async function fetchAdvisoryRecord(advisoryApi, id) {
+    const record = await advisoryRequest(
+        `${advisoryApi}/v1/vulns/${encodeURIComponent(id)}`,
+        `advisory ${id}`,
+    );
+    if (!isPlainObject(record) || record.id !== id) {
+        throw new Error(`${advisoryApi} sent a malformed record for advisory ${id}`);
+    }
+    return record;
 }
 
 /**
- * The lockfile as it was at the merge base of HEAD and `baseRef`, parsed, or
- * null when there is no base ref or git cannot produce it.
+ * Read one OSV advisory list: the records OSV holds against one exact version,
+ * withdrawn ones left out. The answer is validated as the documented envelope;
+ * anything else (a wrong shape, a malformed continuation token, more pages than
+ * `MAX_ADVISORY_PAGES`) throws, so a broken or partial source can never read as
+ * "no advisories". A record with no `affected` list is replaced by its
+ * `GET /v1/vulns/{id}` record when `complete` is set; that record needs the
+ * requested id, an `affected` list and its own withdrawal status.
  */
-function readBaseLockfile(lockfilePath, baseRef) {
-    if (!baseRef) return null;
+async function fetchAdvisories(advisoryApi, name, version, complete) {
+    const what = `advisories for ${name}@${version}`;
+    const malformed = (detail) =>
+        new Error(`${advisoryApi} sent a malformed answer for ${what}: ${detail}`);
+    const records = [];
+    let pageToken;
+    for (let page = 0; page < MAX_ADVISORY_PAGES; page += 1) {
+        const document = await advisoryRequest(`${advisoryApi}/v1/query`, what, {
+            version,
+            package: { name, ecosystem: OSV_ECOSYSTEM },
+            ...(pageToken === undefined ? {} : { page_token: pageToken }),
+        });
+        if (!isPlainObject(document)) throw malformed('the body is not an object');
+        if (document.vulns !== undefined && !Array.isArray(document.vulns)) {
+            throw malformed('vulns is not an array');
+        }
+        for (const vuln of document.vulns ?? []) {
+            if (!isPlainObject(vuln) || typeof vuln.id !== 'string' || vuln.id === '') {
+                throw malformed('an advisory has no string id');
+            }
+            records.push(vuln);
+        }
+        const token = document.next_page_token;
+        if (token === undefined) {
+            const active = [];
+            for (const record of records) {
+                if (isWithdrawn(record, malformed)) continue;
+                validateAffected(record, malformed);
+                if (record.affected !== undefined || !complete) {
+                    active.push(record);
+                    continue;
+                }
+                // The detailed record is validated as strictly as a query record
+                // and its own withdrawal status decides.
+                const detail = await fetchAdvisoryRecord(advisoryApi, record.id);
+                if (detail.affected === undefined) {
+                    throw malformed(`${record.id} has no affected list`);
+                }
+                validateAffected(detail, malformed);
+                if (!isWithdrawn(detail, malformed)) active.push(detail);
+            }
+            return active;
+        }
+        if (typeof token !== 'string' || token === '') {
+            throw malformed('next_page_token is not a non-empty string');
+        }
+        pageToken = token;
+    }
+    throw new Error(
+        `${advisoryApi} sent more than ${MAX_ADVISORY_PAGES} pages for ${what}, so the list is incomplete`,
+    );
+}
+
+/**
+ * What one complete advisory record says about a replaced version and a
+ * candidate that replaces it, for the package `name`.
+ *
+ * Only `affected` entries that name exactly this package and the npm ecosystem
+ * count. Returns
+ * - `{ kind: 'unproven' }` when the record cannot be settled: a matching entry
+ *   has a SEMVER or ECOSYSTEM range this gate cannot evaluate, affects the
+ *   candidate by range or `versions` list, or contains the replaced version
+ *   without a `fixed` event that closes its own interval at or below the
+ *   candidate;
+ * - `{ kind: 'unrelated' }` when every matching entry evaluates and none
+ *   contains the replaced version;
+ * - `{ kind: 'fixed', fixed }` otherwise, `fixed` being the greatest closing
+ *   `fixed` version of the intervals that contain the replaced version.
+ *
+ * A fix closing a different interval proves a different transition and is not
+ * credited. A `versions` list can show the replaced version affected but gives
+ * no fix. GIT ranges carry commit hashes and play no part.
+ */
+function judgeAdvisory(record, name, replacedText, candidateText) {
+    const replaced = parseSemver(replacedText);
+    const candidate = parseSemver(candidateText);
+    let related = false;
+    let closing = null;
+    for (const affected of record.affected ?? []) {
+        const pkg = affected.package;
+        if (!isPlainObject(pkg) || pkg.name !== name || pkg.ecosystem !== OSV_ECOSYSTEM) continue;
+        if (affected.versions !== undefined && !Array.isArray(affected.versions)) {
+            return { kind: 'unproven' };
+        }
+        if (affected.ranges !== undefined && !Array.isArray(affected.ranges)) {
+            return { kind: 'unproven' };
+        }
+        const listed = affected.versions ?? [];
+        if (listed.includes(candidateText)) return { kind: 'unproven' };
+        let contains = listed.includes(replacedText);
+        let fixedFromRange = true;
+        let intervals = false;
+        for (const range of affected.ranges ?? []) {
+            if (!isPlainObject(range)) return { kind: 'unproven' };
+            if (range.type !== 'SEMVER' && range.type !== 'ECOSYSTEM') continue;
+            const events = parseRangeEvents(range.events);
+            if (events === null) return { kind: 'unproven' };
+            if (affectedByEvents(events, candidate)) return { kind: 'unproven' };
+            if (!affectedByEvents(events, replaced)) continue;
+            contains = true;
+            intervals = true;
+            const end = intervalEnd(events, replaced);
+            if (end === null || end.kind !== 'fixed' || compareEvent(end.version, candidate) > 0) {
+                fixedFromRange = false;
+            } else if (closing === null || compareEvent(end.version, closing.version) > 0) {
+                closing = end;
+            }
+        }
+        if (!contains) continue;
+        related = true;
+        // A version list alone, or an interval that is open or closes late, is no fix.
+        if (!intervals || !fixedFromRange) return { kind: 'unproven' };
+    }
+    if (!related) return { kind: 'unrelated' };
+    return { kind: 'fixed', fixed: closing.text };
+}
+
+function orderEvents(events) {
+    return [...events].sort(
+        (a, b) => compareEvent(a.version, b.version) || (a.kind === 'fixed') - (b.kind === 'fixed'),
+    );
+}
+
+/**
+ * The event that closes the interval of `events` containing `version`: the
+ * first event past it in OSV's order. Null when nothing follows.
+ */
+function intervalEnd(events, version) {
+    return orderEvents(events).find((event) => compareEvent(event.version, version) > 0) ?? null;
+}
+
+/**
+ * Events of a SEMVER or ECOSYSTEM range as `{ kind, version, text }`, `version`
+ * being the string "ZERO" for `introduced: "0"`, or null when the range gives no
+ * usable evidence (not a list of single-key `introduced` and `fixed` events,
+ * `last_affected`, `limit`, a version that is not semver, or no `introduced`).
+ */
+function parseRangeEvents(events) {
+    if (!Array.isArray(events)) return null;
+    const parsed = [];
+    for (const event of events) {
+        if (!isPlainObject(event)) return null;
+        const keys = Object.keys(event);
+        if (keys.length !== 1 || (keys[0] !== 'introduced' && keys[0] !== 'fixed')) return null;
+        const kind = keys[0];
+        const text = event[kind];
+        if (kind === 'introduced' && text === '0') {
+            parsed.push({ kind, version: 'ZERO', text });
+            continue;
+        }
+        const version = parseSemver(text);
+        if (version === null) return null;
+        parsed.push({ kind, version, text });
+    }
+    return parsed.some((event) => event.kind === 'introduced') ? parsed : null;
+}
+
+function compareEvent(a, b) {
+    if (a === 'ZERO' || b === 'ZERO') return (a === 'ZERO' ? 0 : 1) - (b === 'ZERO' ? 0 : 1);
+    return compareSemver(a, b);
+}
+
+/** OSV's range evaluation: affected from an `introduced`, clear from a `fixed`. */
+function affectedByEvents(events, version) {
+    let affected = false;
+    for (const event of orderEvents(events)) {
+        if (compareEvent(event.version, version) > 0) break;
+        affected = event.kind === 'introduced';
+    }
+    return affected;
+}
+
+/** One git command in `directory`; throws when git fails. */
+function git(directory, ...args) {
+    return execFileSync('git', ['-C', directory, ...args], {
+        encoding: 'utf8',
+        timeout: REQUEST_TIMEOUT_MS,
+        maxBuffer: 256 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'ignore'],
+    });
+}
+
+/** A full commit id: 40 hex digits (SHA-1) or 64 (SHA-256), not all zeros. */
+function isCommitId(value) {
+    return (
+        typeof value === 'string' &&
+        /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(value) &&
+        !/^0+$/.test(value)
+    );
+}
+
+/**
+ * The immutable base commit named by the CI event file (`GITHUB_EVENT_PATH`):
+ * `pull_request.base.sha` for a pull request, `before` for a push. Null when
+ * there is no usable event.
+ */
+function eventBaseSha() {
+    const eventPath = process.env['GITHUB_EVENT_PATH'];
+    if (!eventPath) return null;
     try {
-        const git = (...args) =>
-            execFileSync('git', ['-C', dirname(lockfilePath), ...args], {
-                encoding: 'utf8',
-                timeout: REQUEST_TIMEOUT_MS,
-                maxBuffer: 256 * 1024 * 1024,
-                stdio: ['ignore', 'pipe', 'ignore'],
-            });
-        const base = git('merge-base', 'HEAD', baseRef).trim();
-        return JSON.parse(git('show', `${base}:./${basename(lockfilePath)}`));
+        const event = JSON.parse(readFileSync(eventPath, 'utf8'));
+        const sha = event?.pull_request?.base?.sha ?? event?.before;
+        return isCommitId(sha) ? sha : null;
     } catch {
         return null;
     }
 }
 
 /**
- * Versions of each third-party package locked on the base, as
- * `name -> Map(version -> integrity)`, or null when the base is unreadable.
+ * Make sure `sha` is readable in the checkout of `directory`, fetching that
+ * exact commit from `origin` when it is not. Never follows a branch tip.
  */
-function baseVersions(lockfilePath, baseRef, defaultRegistry, firstPartyRegistries) {
-    const lockfile = readBaseLockfile(lockfilePath, baseRef);
-    if (lockfile === null) return null;
+function ensureCommit(directory, sha) {
+    const has = () => {
+        try {
+            git(directory, 'cat-file', '-e', `${sha}^{commit}`);
+            return true;
+        } catch {
+            return false;
+        }
+    };
+    if (has()) return true;
+    try {
+        git(directory, 'fetch', '--no-tags', '--depth=1', 'origin', sha);
+    } catch {
+        return false;
+    }
+    return has();
+}
+
+/**
+ * The lockfile as it was on the base, parsed, or null. An explicit ref is read
+ * at its merge base with HEAD; an event commit is read as exactly that commit.
+ */
+function readBaseLockfile(lockfilePath, base) {
+    if (base === null) return null;
+    try {
+        const directory = dirname(lockfilePath);
+        let commit = base.ref;
+        if (base.exact) {
+            if (!ensureCommit(directory, commit)) return null;
+        } else {
+            commit = git(directory, 'merge-base', 'HEAD', commit).trim();
+        }
+        return JSON.parse(git(directory, 'show', `${commit}:./${basename(lockfilePath)}`));
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * What a lockfile locks, as `name -> Map(version -> [{ id, registry }])`. Each
+ * record is one artifact: `id` is the integrity the lockfile records and
+ * `registry` the origin it comes from, and one version can hold several.
+ */
+function lockVersions(lockfile, defaultRegistry, firstPartyRegistries) {
     const versions = new Map();
     for (const entry of collectThirdPartyPackages(
         lockfile,
@@ -456,36 +734,60 @@ function baseVersions(lockfilePath, baseRef, defaultRegistry, firstPartyRegistri
         firstPartyRegistries,
     )) {
         if (!versions.has(entry.name)) versions.set(entry.name, new Map());
-        versions.get(entry.name).set(entry.version, entry.integrity);
+        const byVersion = versions.get(entry.name);
+        if (!byVersion.has(entry.version)) byVersion.set(entry.version, []);
+        byVersion.get(entry.version).push({ id: entry.integrity, registry: entry.registry });
     }
     return versions;
 }
 
-/**
- * Decide whether a package inside the window is a security fix. Returns
- * `{ replaced, cleared }` when it is, `null` when it is not, and `{ reason }`
- * when the advisory source could not say.
- *
- * The replaced versions are the ones the base locks that this lockfile no
- * longer does. The package is a fix when they carry advisories between them and
- * the new version carries none.
- */
-async function findSecurityFix(entry, current, base, advisoryApi) {
-    const replaced = [...(base?.get(entry.name)?.keys() ?? [])].filter(
-        (version) => !current.get(entry.name)?.has(version),
+/** True when `records` holds the artifact `{ id, registry }`. */
+function holdsArtifact(records, artifact) {
+    return (records ?? []).some(
+        (record) => record.id === artifact.id && record.registry === artifact.registry,
     );
-    if (replaced.length === 0) return null;
+}
+
+/**
+ * Decide whether an artifact inside the window may enter early, judged inside
+ * this lockfile and its own base on the artifact's full identity. Returns
+ * `{ unchanged: true }` when the base holds that same artifact, `{ replaced,
+ * fixes }` (advisory id to the fixed version that closes the replaced version's
+ * interval and covers the candidate) when it is a security fix, `null` when it
+ * is neither, and `{ reason }` when the advisory source could not say.
+ */
+async function judgeYoungEntry(entry, current, base, advisoryApi) {
+    const artifact = { id: entry.integrity, registry: entry.registry };
+    if (!artifact.id || base === null) return null;
+    if (holdsArtifact(base.get(entry.name)?.get(entry.version), artifact))
+        return { unchanged: true };
+    if (parseSemver(entry.version) === null) return null;
+    const replaced = [];
+    for (const [version, records] of base.get(entry.name) ?? []) {
+        for (const record of records) {
+            if (record.registry !== artifact.registry || version === entry.version) continue;
+            if (holdsArtifact(current.get(entry.name)?.get(version), record)) continue;
+            if (!replaced.includes(version)) replaced.push(version);
+        }
+    }
+    if (replaced.length === 0 || replaced.some((version) => parseSemver(version) === null)) {
+        return null;
+    }
     try {
-        const cleared = new Set();
+        const fixes = new Map();
         for (const version of replaced) {
-            for (const id of await fetchAdvisoryIds(advisoryApi, entry.name, version)) {
-                cleared.add(id);
+            for (const record of await fetchAdvisories(advisoryApi, entry.name, version, true)) {
+                const verdict = judgeAdvisory(record, entry.name, version, entry.version);
+                if (verdict.kind === 'unrelated') continue;
+                if (verdict.kind === 'unproven') return null;
+                fixes.set(record.id, verdict.fixed);
             }
         }
-        if (cleared.size === 0) return null;
-        const remaining = await fetchAdvisoryIds(advisoryApi, entry.name, entry.version);
-        if (remaining.size > 0) return null;
-        return { replaced, cleared: [...cleared].sort() };
+        if (fixes.size === 0) return null;
+        if ((await fetchAdvisories(advisoryApi, entry.name, entry.version, false)).length > 0) {
+            return null;
+        }
+        return { replaced, fixes };
     } catch (cause) {
         return {
             reason: `the advisory source could not confirm a security fix for ${entry.name}@${entry.version}: ${cause instanceof Error ? cause.message : String(cause)}`,
@@ -525,7 +827,7 @@ async function main() {
 
     const defaultRegistry = resolveDefaultRegistry(options);
     const advisoryApi = resolveAdvisoryApi(options);
-    const baseRef = resolveBaseRef(options);
+    const configuredBaseRef = resolveBaseRef(options);
     const firstPartyRegistries = resolveFirstPartyRegistries(options);
 
     const lockfile = JSON.parse(readFileSync(lockfilePath, 'utf8'));
@@ -595,27 +897,38 @@ async function main() {
     }
 
     if (young.length > 0) {
-        const current = new Map();
-        for (const entry of packages) {
-            if (!current.has(entry.name)) current.set(entry.name, new Set());
-            current.get(entry.name).add(entry.version);
-        }
-        const base = baseVersions(lockfilePath, baseRef, defaultRegistry, firstPartyRegistries);
-        for (const entry of young) {
-            const unchangedId = base?.get(entry.name)?.get(entry.version);
-            if (typeof unchangedId === 'string' && unchangedId === entry.integrity) {
-                alreadyLocked += 1;
-                continue;
+        const current = lockVersions(lockfile, defaultRegistry, firstPartyRegistries);
+        let base = null;
+        if (configuredBaseRef !== undefined) {
+            base = { ref: configuredBaseRef, exact: false };
+        } else {
+            const sha = eventBaseSha();
+            if (sha !== null && ensureCommit(dirname(lockfilePath), sha)) {
+                base = { ref: sha, exact: true };
+            } else {
+                console.log(
+                    'Dependency quarantine: no readable base commit, so nothing inside the window is admitted early.',
+                );
             }
-            const fix = await findSecurityFix(entry, current, base, advisoryApi);
-            if (fix === null) {
+        }
+        const baseLock = readBaseLockfile(lockfilePath, base);
+        const baseVersionsMap =
+            baseLock === null
+                ? null
+                : lockVersions(baseLock, defaultRegistry, firstPartyRegistries);
+        for (const entry of young) {
+            const verdict = await judgeYoungEntry(entry, current, baseVersionsMap, advisoryApi);
+            if (verdict === null) {
                 violations.push(entry);
-            } else if (fix.reason !== undefined) {
-                unknown.push({ ...entry, reason: fix.reason });
+            } else if (verdict.reason !== undefined) {
+                unknown.push({ ...entry, reason: verdict.reason });
+            } else if (verdict.unchanged) {
+                alreadyLocked += 1;
             } else {
                 securityFixes += 1;
                 console.log(
-                    `Dependency quarantine security fix: ${entry.name}@${entry.version} replaces ${fix.replaced.join(', ')} and clears ${fix.cleared.join(', ')}.`,
+                    `Dependency quarantine security fix: ${entry.name}@${entry.version} replaces ${verdict.replaced.join(', ')}; ` +
+                        `${[...verdict.fixes].map(([id, fixed]) => `${id} fixed in ${fixed}`).join(', ')}.`,
                 );
             }
         }
