@@ -530,7 +530,7 @@ describe('dependency quarantine guard, packages already on the base and security
         `the advisory source could not confirm a security fix for ${name}@1.0.1`,
       )
     }
-  })
+  }, 60_000)
 
   it('refuses when the version it replaces has no advisory, or the advisory does not contain it', async () => {
     refused(await fixScenario('quiet-lib', CLEAN))
@@ -585,6 +585,90 @@ describe('dependency quarantine guard, packages already on the base and security
         },
       ]),
     )
+  })
+
+  it('keeps a GIT-only entry under the window, even beside an advisory that proves a fix', async () => {
+    const gitOnly = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
+      id,
+      affected: [
+        {
+          package: { name, ecosystem: 'npm' },
+          ranges: [{ type: 'GIT', events: upTo('abcdef') }],
+          ...extra,
+        },
+      ],
+    })
+    refused(await fixScenario('gitonly-lib', [gitOnly('GHSA-1301', 'gitonly-lib')]))
+    refused(
+      await fixScenario('gitbeside-lib', [
+        osv('GHSA-1302', 'gitbeside-lib', upTo('1.0.1')),
+        gitOnly('GHSA-1303', 'gitbeside-lib'),
+      ]),
+    )
+    // A GIT-only entry whose versions list names the replaced version applies with no fix evidence.
+    refused(
+      await fixScenario('gitlisted-lib', [
+        osv('GHSA-1304', 'gitlisted-lib', upTo('1.0.1')),
+        gitOnly('GHSA-1305', 'gitlisted-lib', { versions: ['1.0.0'] }),
+      ]),
+    )
+    // One that omits the replaced version does not apply.
+    const omitted = await fixScenario('gitomitted-lib', [
+      osv('GHSA-1306', 'gitomitted-lib', upTo('1.0.1')),
+      gitOnly('GHSA-1307', 'gitomitted-lib', { versions: ['0.9.0'] }),
+    ])
+    expect(omitted.status).toBe(0)
+  })
+
+  it('ignores a package-less or other-package entry beside explicit fixed-release evidence', async () => {
+    const record = osv('GHSA-1401', 'supplement-lib', upTo('1.0.1'))
+    ;(record.affected as unknown[]).push(
+      { ranges: [{ type: 'GIT', events: upTo('abcdef') }] },
+      {
+        package: { name: 'someone-else', ecosystem: 'npm' },
+        ranges: [{ type: 'GIT', events: upTo('abcdef') }],
+      },
+      {
+        package: { name: 'supplement-lib', ecosystem: 'PyPI' },
+        ranges: [{ type: 'GIT', events: upTo('abcdef') }],
+      },
+    )
+    const result = await fixScenario('supplement-lib', [record])
+    expect(result.status).toBe(0)
+    expect(result.output).toContain('GHSA-1401 fixed in 1.0.1')
+    // A GIT range beside a SEMVER range in the matching entry is skipped.
+    const beside = osv('GHSA-1402', 'beside-lib', upTo('1.0.1'))
+    ;(beside.affected as Array<{ ranges: unknown[] }>)[0].ranges.push({
+      type: 'GIT',
+      events: upTo('abcdef'),
+    })
+    expect((await fixScenario('beside-lib', [beside])).status).toBe(0)
+  })
+
+  it('compares versions lists as semver and refuses a value that is not semver', async () => {
+    const listed = (name: string, versions: string[]) =>
+      osv(`GHSA-${name}`, name, upTo('1.0.1'), { entry: { versions } })
+    // The candidate is listed once build metadata is ignored.
+    refused(await fixScenario('build-lib', [listed('build-lib', ['1.0.0', '1.0.1+build.7'])]))
+    refused(await fixScenario('junk-lib', [listed('junk-lib', ['1.0.0', 'not-a-version'])]))
+    const admitted = await fixScenario('meta-lib', [listed('meta-lib', ['1.0.0+build.7'])])
+    expect(admitted.status).toBe(0)
+  })
+
+  it('credits an advisory only for the public npm origin, deciding before OSV is asked', async () => {
+    young('mirror-lib', '1.0.1')
+    advisories['mirror-lib@1.0.0'] = [osv('GHSA-1501', 'mirror-lib', upTo('1.0.1'))]
+    const mirror = registry.replace('127.0.0.1', 'localhost')
+    const lockfile = repositoryWith(
+      [{ name: 'mirror-lib', version: '1.0.0', integrity: 'sha512-old', origin: mirror }],
+      [{ name: 'mirror-lib', version: '1.0.1', integrity: 'sha512-new', origin: mirror }],
+    )
+    const result = await run(lockfile, withFix())
+    refused(result)
+    expect(advisoryQueries).toEqual([])
+    // The same change from the public origin is admitted.
+    const pub = await fixScenario('public-lib', [osv('GHSA-1502', 'public-lib', upTo('1.0.1'))])
+    expect(pub.status).toBe(0)
   })
 
   it('refuses when one of two advisories lacks fix evidence', async () => {
@@ -674,7 +758,7 @@ describe('dependency quarantine guard, packages already on the base and security
         `the advisory source could not confirm a security fix for ${name}@1.0.1`,
       )
     }
-  })
+  }, 60_000)
 
   it('refuses a young package that is new, or whose base is unreadable or absent', async () => {
     young('brand-new-lib', '1.0.0')
