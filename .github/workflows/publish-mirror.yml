@@ -75,18 +75,17 @@ jobs:
         # leaves `latest` behind, and npm takes the version under its default
         # tag over the highest one whenever that version satisfies the range.
         # Without it this job built against the first-party packages last
-        # published under `latest`. The first resolve runs with the first-party
-        # ranges stripped, so every third-party version is chosen under npm's
-        # default tag and locked. The second puts them back and adds only the
-        # first-party packages under `dev`.
+        # published under `latest`. `npm run deps:relock` resolves the
+        # third-party tree with the first-party ranges stripped and the
+        # seven-day cutoff applied, takes verified security fixes, then adds only
+        # the first-party packages under `dev` and runs the dependency age gate
+        # on the result. The install that follows reads that lockfile.
         if: steps.gate.outputs.run == 'yes'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.EZ_GHPKG_TOKEN }}
         run: |
           set -euo pipefail
-          node scripts/relock.mjs --strip
-          npm install --package-lock-only
-          node scripts/relock.mjs --restore
+          npm run deps:relock
           npm install --tag=dev
 
       - name: Stamp mirror version
