@@ -6,7 +6,7 @@
  * URLs name a local http server standing in for a registry, so no test
  * reaches the network.
  */
-import { execFile } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { createServer, type Server } from 'node:http'
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -60,6 +60,73 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await new Promise<void>((done, fail) => server.close((err) => (err ? fail(err) : done())))
+})
+
+/**
+ * The advisory source the guard asks (OSV's query shape). `advisoryAnswer`
+ * maps `name@version` to the vulnerability records returned for it; a
+ * `next_page_token` on a record list is not needed, pagination is driven by
+ * `advisoryPages`.
+ */
+let advisories: Record<string, Array<Record<string, unknown>>> = {}
+let advisoryPages: Record<string, Array<Array<Record<string, unknown>>>> = {}
+let advisoryMode: 'ok' | 'down' | 'malformed' = 'ok'
+let advisoryQueries: string[] = []
+let advisoryServer: Server
+let advisoryApi: string
+
+beforeAll(async () => {
+  advisoryServer = createServer((req, res) => {
+    let body = ''
+    req.on('data', (chunk) => (body += chunk))
+    req.on('end', () => {
+      if (advisoryMode === 'down') {
+        res.writeHead(503).end('{}')
+        return
+      }
+      if (advisoryMode === 'malformed') {
+        res.writeHead(200).end('not json')
+        return
+      }
+      const query = JSON.parse(body) as {
+        version: string
+        package: { name: string; ecosystem: string }
+        page_token?: string
+      }
+      const key = `${query.package.name}@${query.version}`
+      advisoryQueries.push(`${query.package.ecosystem} ${key}`)
+      const pages = advisoryPages[key]
+      let answer: Record<string, unknown>
+      if (pages) {
+        const index = query.page_token === undefined ? 0 : Number(query.page_token)
+        answer = {
+          vulns: pages[index],
+          ...(index + 1 < pages.length ? { next_page_token: String(index + 1) } : {}),
+        }
+      } else {
+        const vulns = advisories[key]
+        answer = vulns ? { vulns } : {}
+      }
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.end(JSON.stringify(answer))
+    })
+  })
+  await new Promise<void>((done) => advisoryServer.listen(0, '127.0.0.1', done))
+  const address = advisoryServer.address()
+  if (address === null || typeof address === 'string')
+    throw new Error('fake advisory source did not bind a port')
+  advisoryApi = `http://127.0.0.1:${address.port}`
+})
+
+afterAll(async () => {
+  await new Promise<void>((done, fail) => advisoryServer.close((err) => (err ? fail(err) : done())))
+})
+
+beforeEach(() => {
+  advisories = {}
+  advisoryPages = {}
+  advisoryMode = 'ok'
+  advisoryQueries = []
 })
 
 /**
@@ -313,5 +380,208 @@ describe('third-party dependency quarantine guard', () => {
     expect(result.status).toBe(1)
     expect(result.output).toContain('Unrecognized first-party trust env var')
     expect(result.output).toContain('EZCLASSIFY_DEPENDENCY_AGE_FIRST_PARTY_REGISTRY')
+  })
+})
+
+describe('dependency quarantine guard, packages already on the base and security fixes', () => {
+  type Locked = Array<[string, string, string]>
+
+  function lockText(entries: Locked): string {
+    const packages: Record<string, unknown> = { '': { name: 'fixture', version: '1.0.0' } }
+    for (const [name, version, integrity] of entries) {
+      packages[`node_modules/${name}`] = {
+        version,
+        integrity,
+        resolved: `${registry}/${name}/-/${name}-${version}.tgz`,
+      }
+    }
+    return JSON.stringify({ name: 'fixture', lockfileVersion: 3, packages })
+  }
+
+  /**
+   * A throwaway repository whose `base` tag holds `base` as its lockfile (a
+   * null base commits no lockfile) and whose HEAD holds `head`. Returns the
+   * head lockfile path.
+   */
+  function repositoryWith(base: Locked | null, head: Locked): string {
+    const dir = mkdtempSync(resolve(tmpdir(), 'ezclassify-dependency-age-base-'))
+    const git = (...args: string[]): void => {
+      execFileSync(
+        'git',
+        ['-C', dir, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args],
+        { stdio: 'ignore' },
+      )
+    }
+    git('init', '-q')
+    const lockfile = resolve(dir, 'package-lock.json')
+    if (base === null) {
+      writeFileSync(resolve(dir, 'README'), 'base')
+      git('add', '.')
+    } else {
+      writeFileSync(lockfile, lockText(base))
+      git('add', 'package-lock.json')
+    }
+    git('commit', '-q', '-m', 'base')
+    git('tag', 'base')
+    writeFileSync(lockfile, lockText(head))
+    git('add', 'package-lock.json')
+    git('commit', '-q', '--allow-empty', '-m', 'head')
+    return lockfile
+  }
+
+  const withFix = {
+    EZCLASSIFY_DEPENDENCY_AGE_BASE_REF: 'base',
+    get EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API() {
+      return advisoryApi
+    },
+  }
+
+  function youngPackage(name: string, ...versions: string[]): void {
+    publishTimes[name] = Object.fromEntries(versions.map((v) => [v, isoDaysAgo(1)]))
+  }
+
+  it('admits a young version that replaces an affected one and has no advisories, and names the advisories', async () => {
+    youngPackage('fixed-lib', '1.0.1')
+    advisories['fixed-lib@1.0.0'] = [{ id: 'GHSA-aaaa-bbbb-cccc' }, { id: 'CVE-2026-0001' }]
+    const lockfile = repositoryWith(
+      [['fixed-lib', '1.0.0', 'sha512-old']],
+      [['fixed-lib', '1.0.1', 'sha512-new']],
+    )
+    const result = await run(lockfile, { ...withFix })
+    expect(result.status).toBe(0)
+    expect(result.output).toContain(
+      'security fix: fixed-lib@1.0.1 replaces 1.0.0 and clears CVE-2026-0001, GHSA-aaaa-bbbb-cccc',
+    )
+    expect(result.output).toContain('1 security fix(es) and 0 package(s) already locked')
+    expect(advisoryQueries).toContain('npm fixed-lib@1.0.0')
+  })
+
+  it('refuses a young version when the version it replaces has no advisory', async () => {
+    youngPackage('quiet-lib', '1.0.1')
+    const lockfile = repositoryWith(
+      [['quiet-lib', '1.0.0', 'sha512-old']],
+      [['quiet-lib', '1.0.1', 'sha512-new']],
+    )
+    const result = await run(lockfile, { ...withFix })
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('quiet-lib@1.0.1')
+  })
+
+  it('refuses a young version that is itself still affected', async () => {
+    youngPackage('still-lib', '1.0.1')
+    advisories['still-lib@1.0.0'] = [{ id: 'GHSA-1111' }]
+    advisories['still-lib@1.0.1'] = [{ id: 'GHSA-2222' }]
+    const lockfile = repositoryWith(
+      [['still-lib', '1.0.0', 'sha512-old']],
+      [['still-lib', '1.0.1', 'sha512-new']],
+    )
+    const result = await run(lockfile, { ...withFix })
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('still-lib@1.0.1')
+  })
+
+  it('refuses a young package that is new, with no base entry to replace', async () => {
+    youngPackage('brand-new-lib', '1.0.0')
+    const lockfile = repositoryWith([], [['brand-new-lib', '1.0.0', 'sha512-new']])
+    const result = await run(lockfile, { ...withFix })
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('brand-new-lib@1.0.0')
+    expect(advisoryQueries).toEqual([])
+  })
+
+  it('refuses a young version when the base lockfile cannot be read or no base ref is given', async () => {
+    youngPackage('nobase-lib', '1.0.1')
+    advisories['nobase-lib@1.0.0'] = [{ id: 'GHSA-3333' }]
+    const unreadable = repositoryWith(null, [['nobase-lib', '1.0.1', 'sha512-new']])
+    const noLockfile = await run(unreadable, { ...withFix })
+    expect(noLockfile.status).toBe(1)
+    expect(noLockfile.output).toContain('nobase-lib@1.0.1')
+
+    const noRef = await run(unreadable, {
+      EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API: advisoryApi,
+      EZCLASSIFY_DEPENDENCY_AGE_BASE_REF: '',
+      BASE_SHA: '',
+    })
+    expect(noRef.status).toBe(1)
+    expect(noRef.output).toContain('nobase-lib@1.0.1')
+  })
+
+  it('uses BASE_SHA when no base ref is configured', async () => {
+    youngPackage('basesha-lib', '1.0.1')
+    advisories['basesha-lib@1.0.0'] = [{ id: 'GHSA-4444' }]
+    const lockfile = repositoryWith(
+      [['basesha-lib', '1.0.0', 'sha512-old']],
+      [['basesha-lib', '1.0.1', 'sha512-new']],
+    )
+    const result = await run(lockfile, {
+      EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API: advisoryApi,
+      EZCLASSIFY_DEPENDENCY_AGE_BASE_REF: '',
+      BASE_SHA: 'base',
+    })
+    expect(result.status).toBe(0)
+    expect(result.output).toContain('security fix: basesha-lib@1.0.1')
+  })
+
+  it('ignores withdrawn advisories and reads every page of the rest', async () => {
+    youngPackage('withdrawn-lib', '1.0.1')
+    advisories['withdrawn-lib@1.0.0'] = [{ id: 'GHSA-5555', withdrawn: '2026-01-01T00:00:00Z' }]
+    const withdrawnOnly = repositoryWith(
+      [['withdrawn-lib', '1.0.0', 'sha512-old']],
+      [['withdrawn-lib', '1.0.1', 'sha512-new']],
+    )
+    const refused = await run(withdrawnOnly, { ...withFix })
+    expect(refused.status).toBe(1)
+
+    youngPackage('paged-lib', '1.0.1')
+    advisoryPages['paged-lib@1.0.0'] = [
+      [{ id: 'GHSA-6666', withdrawn: '2026-01-01T00:00:00Z' }],
+      [{ id: 'GHSA-7777' }],
+    ]
+    const paged = repositoryWith(
+      [['paged-lib', '1.0.0', 'sha512-old']],
+      [['paged-lib', '1.0.1', 'sha512-new']],
+    )
+    const admitted = await run(paged, { ...withFix })
+    expect(admitted.status).toBe(0)
+    expect(admitted.output).toContain('clears GHSA-7777')
+    expect(admitted.output).not.toContain('GHSA-6666')
+  })
+
+  it('refuses, naming the package, when the advisory source is down or answers nonsense', async () => {
+    youngPackage('unsure-lib', '1.0.1')
+    const lockfile = repositoryWith(
+      [['unsure-lib', '1.0.0', 'sha512-old']],
+      [['unsure-lib', '1.0.1', 'sha512-new']],
+    )
+    for (const mode of ['down', 'malformed'] as const) {
+      advisoryMode = mode
+      const result = await run(lockfile, { ...withFix })
+      expect(result.status).toBe(1)
+      expect(result.output).toContain('the advisory source could not confirm a security fix')
+      expect(result.output).toContain('unsure-lib@1.0.1')
+    }
+  })
+
+  it('admits a young version the base already locks with the same integrity, without asking the advisory source', async () => {
+    youngPackage('locked-lib', '2.0.0')
+    const lockfile = repositoryWith(
+      [['locked-lib', '2.0.0', 'sha512-same']],
+      [['locked-lib', '2.0.0', 'sha512-same']],
+    )
+    const result = await run(lockfile, { ...withFix })
+    expect(result.status).toBe(0)
+    expect(result.output).toContain('0 security fix(es) and 1 package(s) already locked')
+    expect(advisoryQueries).toEqual([])
+  })
+
+  it('refuses a young version the base locks under the same number but a different integrity', async () => {
+    youngPackage('swapped-lib', '2.0.0')
+    const lockfile = repositoryWith(
+      [['swapped-lib', '2.0.0', 'sha512-before']],
+      [['swapped-lib', '2.0.0', 'sha512-after']],
+    )
+    const result = await run(lockfile, { ...withFix })
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('swapped-lib@2.0.0')
   })
 })

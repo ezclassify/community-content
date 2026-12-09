@@ -18,21 +18,40 @@
  * versions that would be installed, including transitive ones, which is the set
  * that actually matters.
  *
+ * The gate judges what a change brings into the tree. A package inside the
+ * window that the base lockfile already holds, with the same version and the
+ * same integrity, is not entering in this change and is admitted without a
+ * query; it was judged when it entered. Without a readable base this admits
+ * nothing.
+ *
+ * A package inside the window is otherwise admitted when it is a security fix
+ * for the version it replaces. The replaced version is the one the same
+ * lockfile locks on the base ref (`--base-ref`, read through the merge base with
+ * HEAD). OSV is asked about the replaced version and the new one; the new
+ * version is admitted when the old one has at least one advisory and the new one
+ * has none. Withdrawn advisories are ignored. A new package, an unreadable base
+ * lockfile, a missing base ref or an advisory source that cannot answer leaves
+ * the package refused. OSV is asked only about packages that are inside the
+ * window.
+ *
  * Usage:
  *
- *     node scripts/check-dependency-age.mjs [--days=N] [--lockfile=PATH] [--registry=URL] [--first-party-registry=URL,URL]
+ *     node scripts/check-dependency-age.mjs [--days=N] [--lockfile=PATH] [--registry=URL] [--first-party-registry=URL,URL] [--base-ref=REF] [--advisory-api=URL]
  *
  * Each flag also has an environment form, which is what the tests use:
  * `EZCLASSIFY_DEPENDENCY_AGE_DAYS`, `EZCLASSIFY_DEPENDENCY_AGE_LOCKFILE`,
  * `EZCLASSIFY_DEPENDENCY_AGE_REGISTRY` (the registry asked about an entry whose
  * lockfile record carries no `resolved` URL), and
  * `EZCLASSIFY_DEPENDENCY_AGE_FIRST_PARTY_REGISTRIES` (comma-separated origins
- * trusted to serve `@ezclassify/*`; see `resolveFirstPartyRegistries`).
+ * trusted to serve `@ezclassify/*`; see `resolveFirstPartyRegistries`),
+ * `EZCLASSIFY_DEPENDENCY_AGE_BASE_REF` (the pull request's base commit;
+ * `BASE_SHA` is used when it is absent), and
+ * `EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API` (the OSV endpoint).
  * @module
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { nameFromLockfilePath } from './lib/lockfile.mjs';
@@ -75,6 +94,12 @@ const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_CONCURRENT_REQUESTS = 8;
 const MAX_ATTEMPTS = 3;
 
+/** The OSV API, which answers which advisories affect one exact version. */
+const DEFAULT_ADVISORY_API = 'https://api.osv.dev';
+
+/** Pages of advisories read for one version before the answer is called malformed. */
+const MAX_ADVISORY_PAGES = 10;
+
 /**
  * Registry that mirrors this project's own packages when npm config does not
  * say otherwise (CI's `.npmrc` points `@ezclassify:registry` here). Included
@@ -88,10 +113,13 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 function parseArguments(argv) {
     const options = {};
     for (const argument of argv) {
-        const match = /^--(days|lockfile|registry|first-party-registry)=(.+)$/.exec(argument);
+        const match =
+            /^--(days|lockfile|registry|first-party-registry|base-ref|advisory-api)=(.+)$/.exec(
+                argument,
+            );
         if (!match) {
             throw new Error(
-                `Unrecognized argument "${argument}". Usage: check-dependency-age.mjs [--days=N] [--lockfile=PATH] [--registry=URL] [--first-party-registry=URL,URL]`,
+                `Unrecognized argument "${argument}". Usage: check-dependency-age.mjs [--days=N] [--lockfile=PATH] [--registry=URL] [--first-party-registry=URL,URL] [--base-ref=REF] [--advisory-api=URL]`,
             );
         }
         options[match[1]] = match[2];
@@ -117,6 +145,22 @@ function resolveLockfilePath(options) {
         process.env['EZCLASSIFY_DEPENDENCY_AGE_LOCKFILE'] ??
         resolve(repositoryRoot, 'package-lock.json');
     return resolve(raw);
+}
+
+function resolveAdvisoryApi(options) {
+    const raw =
+        options['advisory-api'] ??
+        process.env['EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API'] ??
+        DEFAULT_ADVISORY_API;
+    return raw.replace(/\/+$/, '');
+}
+
+function resolveBaseRef(options) {
+    return (
+        options['base-ref'] ||
+        process.env['EZCLASSIFY_DEPENDENCY_AGE_BASE_REF'] ||
+        process.env['BASE_SHA']
+    );
 }
 
 function resolveDefaultRegistry(options) {
@@ -254,6 +298,7 @@ function collectThirdPartyPackages(lockfile, defaultRegistry, firstPartyRegistri
             name,
             version: entry.version,
             registry,
+            integrity: entry.integrity,
         });
     }
     return [...entries.values()];
@@ -324,6 +369,131 @@ async function fetchPublishTimes(registry, name) {
 }
 
 /**
+ * Ids of the advisories OSV records against one exact version, withdrawn ones
+ * left out. An answer that is not the documented shape throws, so a broken
+ * source can never read as "no advisories".
+ */
+async function fetchAdvisoryIds(advisoryApi, name, version) {
+    const what = `advisories for ${name}@${version}`;
+    const ids = new Set();
+    let pageToken;
+    for (let page = 0; page < MAX_ADVISORY_PAGES; page += 1) {
+        let response;
+        try {
+            response = await fetch(`${advisoryApi}/v1/query`, {
+                method: 'POST',
+                headers: { 'accept': 'application/json', 'content-type': 'application/json' },
+                body: JSON.stringify({
+                    version,
+                    package: { name, ecosystem: 'npm' },
+                    ...(pageToken === undefined ? {} : { page_token: pageToken }),
+                }),
+                signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+            });
+        } catch (cause) {
+            throw new Error(
+                `could not reach ${advisoryApi} for ${what}: ${cause instanceof Error ? cause.message : String(cause)}`,
+                { cause },
+            );
+        }
+        if (!response.ok) {
+            throw new Error(`${advisoryApi} answered ${response.status} for ${what}`);
+        }
+        let document;
+        try {
+            document = await response.json();
+        } catch {
+            throw new Error(`${advisoryApi} sent a malformed answer for ${what}`);
+        }
+        const vulns = document?.vulns ?? [];
+        if (document === null || typeof document !== 'object' || !Array.isArray(vulns)) {
+            throw new Error(`${advisoryApi} sent a malformed answer for ${what}`);
+        }
+        for (const vuln of vulns) {
+            if (typeof vuln?.id !== 'string') {
+                throw new Error(`${advisoryApi} sent an advisory without an id for ${what}`);
+            }
+            if (vuln.withdrawn === undefined) ids.add(vuln.id);
+        }
+        pageToken = document.next_page_token;
+        if (typeof pageToken !== 'string' || pageToken === '') return ids;
+    }
+    throw new Error(`${advisoryApi} sent more than ${MAX_ADVISORY_PAGES} pages for ${what}`);
+}
+
+/**
+ * The lockfile as it was at the merge base of HEAD and `baseRef`, parsed, or
+ * null when there is no base ref or git cannot produce it.
+ */
+function readBaseLockfile(lockfilePath, baseRef) {
+    if (!baseRef) return null;
+    try {
+        const git = (...args) =>
+            execFileSync('git', ['-C', dirname(lockfilePath), ...args], {
+                encoding: 'utf8',
+                timeout: REQUEST_TIMEOUT_MS,
+                maxBuffer: 256 * 1024 * 1024,
+                stdio: ['ignore', 'pipe', 'ignore'],
+            });
+        const base = git('merge-base', 'HEAD', baseRef).trim();
+        return JSON.parse(git('show', `${base}:./${basename(lockfilePath)}`));
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Versions of each third-party package locked on the base, as
+ * `name -> Map(version -> integrity)`, or null when the base is unreadable.
+ */
+function baseVersions(lockfilePath, baseRef, defaultRegistry, firstPartyRegistries) {
+    const lockfile = readBaseLockfile(lockfilePath, baseRef);
+    if (lockfile === null) return null;
+    const versions = new Map();
+    for (const entry of collectThirdPartyPackages(
+        lockfile,
+        defaultRegistry,
+        firstPartyRegistries,
+    )) {
+        if (!versions.has(entry.name)) versions.set(entry.name, new Map());
+        versions.get(entry.name).set(entry.version, entry.integrity);
+    }
+    return versions;
+}
+
+/**
+ * Decide whether a package inside the window is a security fix. Returns
+ * `{ replaced, cleared }` when it is, `null` when it is not, and `{ reason }`
+ * when the advisory source could not say.
+ *
+ * The replaced versions are the ones the base locks that this lockfile no
+ * longer does. The package is a fix when they carry advisories between them and
+ * the new version carries none.
+ */
+async function findSecurityFix(entry, current, base, advisoryApi) {
+    const replaced = [...(base?.get(entry.name)?.keys() ?? [])].filter(
+        (version) => !current.get(entry.name)?.has(version),
+    );
+    if (replaced.length === 0) return null;
+    try {
+        const cleared = new Set();
+        for (const version of replaced) {
+            for (const id of await fetchAdvisoryIds(advisoryApi, entry.name, version)) {
+                cleared.add(id);
+            }
+        }
+        if (cleared.size === 0) return null;
+        const remaining = await fetchAdvisoryIds(advisoryApi, entry.name, entry.version);
+        if (remaining.size > 0) return null;
+        return { replaced, cleared: [...cleared].sort() };
+    } catch (cause) {
+        return {
+            reason: `the advisory source could not confirm a security fix for ${entry.name}@${entry.version}: ${cause instanceof Error ? cause.message : String(cause)}`,
+        };
+    }
+}
+
+/**
  * Run one task per item with at most `limit` in flight, preserving the input
  * order in the result.
  *
@@ -354,6 +524,8 @@ async function main() {
     const lockfilePath = resolveLockfilePath(options);
 
     const defaultRegistry = resolveDefaultRegistry(options);
+    const advisoryApi = resolveAdvisoryApi(options);
+    const baseRef = resolveBaseRef(options);
     const firstPartyRegistries = resolveFirstPartyRegistries(options);
 
     const lockfile = JSON.parse(readFileSync(lockfilePath, 'utf8'));
@@ -367,6 +539,9 @@ async function main() {
     const cutoff = Date.now() - quarantineDays * MILLISECONDS_PER_DAY;
     const violations = [];
     const unknown = [];
+    const young = [];
+    let securityFixes = 0;
+    let alreadyLocked = 0;
 
     // One packument per registry+name, however many lockfile entries share it.
     // A plain space or comma would be ambiguous against real registry URLs and
@@ -415,7 +590,34 @@ async function main() {
             continue;
         }
         if (publishedAt > cutoff) {
-            violations.push({ ...entry, published });
+            young.push({ ...entry, published });
+        }
+    }
+
+    if (young.length > 0) {
+        const current = new Map();
+        for (const entry of packages) {
+            if (!current.has(entry.name)) current.set(entry.name, new Set());
+            current.get(entry.name).add(entry.version);
+        }
+        const base = baseVersions(lockfilePath, baseRef, defaultRegistry, firstPartyRegistries);
+        for (const entry of young) {
+            const unchangedId = base?.get(entry.name)?.get(entry.version);
+            if (typeof unchangedId === 'string' && unchangedId === entry.integrity) {
+                alreadyLocked += 1;
+                continue;
+            }
+            const fix = await findSecurityFix(entry, current, base, advisoryApi);
+            if (fix === null) {
+                violations.push(entry);
+            } else if (fix.reason !== undefined) {
+                unknown.push({ ...entry, reason: fix.reason });
+            } else {
+                securityFixes += 1;
+                console.log(
+                    `Dependency quarantine security fix: ${entry.name}@${entry.version} replaces ${fix.replaced.join(', ')} and clears ${fix.cleared.join(', ')}.`,
+                );
+            }
         }
     }
 
@@ -441,8 +643,12 @@ async function main() {
 
     if (process.exitCode) return;
 
+    const verdict =
+        securityFixes > 0 || alreadyLocked > 0
+            ? `${securityFixes} security fix(es) and ${alreadyLocked} package(s) already locked unchanged on the base are admitted; every other one is older than ${quarantineDays} day(s)`
+            : `all are older than ${quarantineDays} day(s)`;
     console.log(
-        `Dependency quarantine passed: ${packages.length} third-party package(s) are all older than ${quarantineDays} day(s).`,
+        `Dependency quarantine passed: ${packages.length} third-party package(s), ${verdict}.`,
     );
 }
 
