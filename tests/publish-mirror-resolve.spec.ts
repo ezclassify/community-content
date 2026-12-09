@@ -22,6 +22,13 @@ describe('mirror publish dependency resolve', () => {
     expect(workflow).not.toContain('relock.mjs')
   })
 
+  it('installs the checked lockfile with a frozen install after the relock', () => {
+    const run = workflow.slice(workflow.indexOf('npm run deps:relock'))
+    expect(run.indexOf('npm ci')).toBeGreaterThan(0)
+    expect(run).not.toMatch(/npm install(?! --package-lock-only)/)
+    expect(readFileSync(resolve(root, '.npmrc'), 'utf8')).toContain('ignore-scripts=true')
+  })
+
   it('has deps:relock apply the cutoff, the fix selection and the age gate against the cutoff base', () => {
     const relock = scripts['deps:relock']
     const base = '--base-lockfile=node_modules/.cutoff-package-lock.json'

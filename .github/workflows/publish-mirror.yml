@@ -79,14 +79,15 @@ jobs:
         # third-party tree with the first-party ranges stripped and the
         # seven-day cutoff applied, takes verified security fixes, then adds only
         # the first-party packages under `dev` and runs the dependency age gate
-        # on the result. The install that follows reads that lockfile.
+        # on the result, and `npm ci` then installs exactly that lockfile. Lifecycle
+        # scripts stay off through the tracked project `.npmrc`.
         if: steps.gate.outputs.run == 'yes'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.EZ_GHPKG_TOKEN }}
         run: |
           set -euo pipefail
           npm run deps:relock
-          npm install --tag=dev
+          npm ci
 
       - name: Stamp mirror version
         if: steps.gate.outputs.run == 'yes'
