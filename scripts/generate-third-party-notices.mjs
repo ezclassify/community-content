@@ -85,10 +85,10 @@ if (firstPartyPeers.length > 0) {
 lines.push('');
 
 const shipped = (pkg.files ?? []).map((f) => `\`${f}\``).join(', ');
-lines.push('What ships in the published tarball is a tree of compiled `scheme.json` data');
-lines.push('documents under `dist/schemes/`, plus the compiled JavaScript and type');
-lines.push('declarations of the package entry points under `dist/lib/`. The data documents');
-lines.push('are EzClassify authored classification-scheme definitions. The entry points are');
+lines.push('What ships in the published tarball is the compiled JavaScript and type');
+lines.push('declarations of the package entry points under `dist/lib/`, and the compiled');
+lines.push('behavior suites under `dist/test-suites/`. The entry points export');
+lines.push('EzClassify authored classification-scheme definitions as strings. They are');
 lines.push('EzClassify authored source, compiled from `src/`; they import nothing beyond');
 lines.push(
     thirdParty.length === 0 && firstPartyPeers.length === 0

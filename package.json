@@ -53,8 +53,6 @@
             "import": "./dist/lib/cvss-v4.mjs",
             "require": "./dist/lib/cvss-v4.cjs"
         },
-        "./*": "./dist/schemes/*",
-        "./contexts.json": "./dist/schemes/contexts.json",
         "./package.json": "./package.json",
         "./cedar-valley": {
             "types": "./dist/lib/cedar-valley/index.d.ts",
@@ -82,8 +80,8 @@
         "THIRD-PARTY-NOTICES.md"
     ],
     "scripts": {
-        "build": "node scripts/bundle-schemes.mjs && node scripts/bundle-test-suites.mjs && vite build",
-        "build:watch": "node scripts/bundle-schemes.mjs && node scripts/bundle-test-suites.mjs && vite build --watch",
+        "build": "node scripts/validate-folder.mjs && node scripts/bundle-test-suites.mjs && vite build && node scripts/write-sha256sums.mjs",
+        "build:watch": "node scripts/validate-folder.mjs && node scripts/bundle-test-suites.mjs && node scripts/write-sha256sums.mjs && vite build --watch",
         "bundle:test-suites": "node scripts/bundle-test-suites.mjs",
         "prepublishOnly": "npm run build",
         "validate": "node scripts/validate-folder.mjs",
@@ -94,7 +92,7 @@
         "clean": "node scripts/clean.mjs",
         "clean:cache": "node scripts/clean.mjs --cache-only",
         "clean:deep": "node scripts/clean.mjs --deep",
-        "deps:relock": "node scripts/relock.mjs --strip && rm -rf node_modules package-lock.json && npm install --package-lock-only --include=optional --ignore-scripts --replace-registry-host=never --before=\"$(node -e 'console.log(new Date(Date.now()-7*864e5).toISOString())')\" && node scripts/relock.mjs --restore && npm install --package-lock-only --include=optional --ignore-scripts --replace-registry-host=never --tag=dev && node scripts/relock.mjs --normalize && npm run check:lockfile-portable && npm run check:dependency-age",
+        "deps:relock": "node scripts/relock.mjs --strip && rm -rf node_modules package-lock.json && npm install --package-lock-only --include=optional --ignore-scripts --replace-registry-host=never --before=\"$(node -e 'console.log(new Date(Date.now()-7*864e5).toISOString())')\" && node scripts/select-security-fixes.mjs --base-lockfile=node_modules/.cutoff-package-lock.json && node scripts/relock.mjs --restore && npm install --package-lock-only --include=optional --ignore-scripts --replace-registry-host=never --tag=dev && node scripts/relock.mjs --normalize && npm run check:lockfile-portable && npm run check:dependency-age -- --base-lockfile=node_modules/.cutoff-package-lock.json",
         "check:no-escape": "node scripts/check-no-escape.mjs",
         "check:dependency-age": "node scripts/check-dependency-age.mjs",
         "check:lockfile-portable": "node scripts/check-lockfile-portable.mjs",

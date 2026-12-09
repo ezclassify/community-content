@@ -1,6 +1,6 @@
 # Package and content API
 
-`@ezclassify/schemes` exposes authored YAML strings and compiled JSON documents.
+`@ezclassify/schemes` exposes authored YAML strings and compiled behavior suites.
 The package has no runtime dependencies. Evaluating markings requires an
 EzClassify runtime; importing content does not evaluate it.
 
@@ -16,7 +16,7 @@ Open `docs/api/index.html`. TypeDoc reads [`src/index.ts`](../src/index.ts) and 
 exports. The command fetches pinned TypeDoc and TypeScript tools through npm
 when they are not cached. Generated HTML is local build output and is excluded
 from the npm tarball. `npm run build` separately generates the distributable
-JavaScript, declarations, and JSON content.
+JavaScript, declarations, and behavior suites.
 
 `npm run docs:source` separately generates `docs/source/index.html` from the
 maintained package source and ESM maintenance scripts. It includes internal
@@ -46,42 +46,7 @@ console.log(tlpSchemeYaml.startsWith('scheme:')); // true
 ```
 
 The Cedar Valley schemes are fictional teaching content, not district policy
-or a compliance standard. YAML exports contain schemes only; guides and access
-policies are available in the compiled content below.
-
-## Compiled documents
-
-`npm run build` validates definitions and writes JSON to `dist/schemes/`.
-Use the following package subpaths to resolve the files from a Node application,
-or read the files directly from a copied content directory in other languages.
-
-| Package subpath after `@ezclassify/schemes/` | JSON document |
-| --- | --- |
-| `<id>@<version>.json` | `{ "scheme": { ... } }` |
-| `<id>@<version>.guide.json` | `{ "guide": { ... } }` |
-| `<id>@<version>.access.json` | `{ "access": { ... } }` |
-| `<id>@<version>.crosswalk.json` | `{ "crosswalk": { ... } }` |
-| `contexts.json` | `{ "contexts": [ ... ] }` |
-
-For example, resolve a document without importing it as a JavaScript module:
-
-```js
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-const document = JSON.parse(readFileSync(
-  require.resolve('@ezclassify/schemes/tlp@2.0.0.json'), 'utf8',
-));
-console.log(document.scheme.id); // tlp
-```
-
-The Context index contains concrete versions and one `latest` alias per
-published Context ID. A manifest-declared latest version wins when present in
-the published inventory; otherwise the highest semantic version wins. An alias
-duplicates that Context entry with `version: "latest"`; its component references
-retain concrete versions. Contexts marked `publish: false` in the folder
-manifest are excluded. Layer references appear under `scheme.layers`.
+or a compliance standard. YAML exports contain schemes only.
 
 ## Behavior suites
 

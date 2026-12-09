@@ -1,10 +1,8 @@
 /**
  * The package surface: one YAML string per published scheme.
  *
- * These are the authored documents themselves, byte for byte, for a consumer
- * who wants the source rather than the compiled JSON under
- * `@ezclassify/schemes/<id>@<version>.json`. Diff them against a local copy,
- * hand them to your own loader, or read them.
+ * These are the authored documents themselves, byte for byte, for reading,
+ * diffing against a local copy, or handing to your own loader.
  *
  * This package ships scheme documents and nothing else. It carries no engine,
  * no loader, and no helper that takes one: schemes run inside an EzClassify

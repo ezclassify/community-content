@@ -14,7 +14,7 @@ guide:
     - id: personnel
       label: Personnel Data
   rules:
-    - id: ip_addr
+    - id: ip-address
       name: IP Address
       description: Any IP address, subnet, or CIDR block
       keywords:
@@ -64,7 +64,7 @@ guide:
       category: location
       outcome:
         rendered: LEVEL-B
-    - id: geo_coords
+    - id: geo-coordinates
       name: Geographic Coordinates
       description: Latitude/longitude or grid coordinates
       keywords:
@@ -90,7 +90,7 @@ guide:
       category: personnel
       outcome:
         rendered: LEVEL-A
-    - id: org_chart
+    - id: org-chart
       name: Org Chart
       description: Reporting structure or hierarchy
       keywords:
@@ -101,43 +101,43 @@ guide:
       category: personnel
       outcome:
         rendered: LEVEL-B
-    - id: ip_network
+    - id: ip-network
       name: IP + Network
       description: Associating an IP with a specific network reveals topology
       when:
         all:
-          - has: ip_addr
+          - has: ip-address
           - has: network
       outcome:
         rendered: LEVEL-C//CTRL-TOPO
       overrides:
-        - ip_addr
+        - ip-address
         - network
       rationale: Combining IP with network name reveals network topology
-    - id: ip_facility
+    - id: ip-facility
       name: IP + Facility
       description: Linking an IP to a physical location
       when:
         all:
-          - has: ip_addr
+          - has: ip-address
           - has: facility
       outcome:
         rendered: LEVEL-C//CTRL-LOC
       overrides:
-        - ip_addr
+        - ip-address
         - facility
       rationale: Combining technical and physical location data
-    - id: multi_location
+    - id: multi-location
       name: Multiple Location Factors
       when:
         all:
           - has: facility
-          - has: geo_coords
+          - has: geo-coordinates
       outcome:
         rendered: LEVEL-C//CTRL-LOC
       overrides:
         - facility
-        - geo_coords
+        - geo-coordinates
       rationale: Multiple location factors increase sensitivity
   target_schemes:
     - id: demo-scheme

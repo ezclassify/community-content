@@ -1,5 +1,5 @@
 /**
- * The three folder commands, and the two lanes they feed.
+ * The folder commands, and the lane they feed.
  *
  * `validate`, `fmt`, and `build` are the commands CONTRIBUTING tells a
  * contributor to run, so this file proves they run on a clean clone and that
@@ -10,6 +10,7 @@
  * so nothing here writes to the checked-in tree.
  */
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
@@ -67,6 +68,18 @@ describe('npm run validate', () => {
     expect(result.code).toBe(0)
     expect(result.out).toContain('is valid')
     expect(result.out).toMatch(/\d+ test suites/)
+  })
+
+  it('fails when a scheme does not satisfy its published JSON Schema', () => {
+    const root = repoWithMutableFolder()
+    const scheme = path.join(root, 'scheme-folder', 'schemes', 'tlp@2.0.0.yaml')
+    fs.writeFileSync(
+      scheme,
+      fs.readFileSync(scheme, 'utf-8').replace('  version: 2.0.0', '  version: []'),
+    )
+    const result = run('scripts/validate-folder.mjs', [], root)
+    expect(result.code).toBe(1)
+    expect(result.err).toContain('schema_invalid')
   })
 
   it('fails when the manifest disagrees with disk', () => {
@@ -215,6 +228,43 @@ describe('npm run build', () => {
     expect(compiled.testSuite.cases.length).toBeGreaterThan(0)
   })
 
+  it('lists the digest of every definition file in SHA256SUMS', () => {
+    const root = repoWithMutableFolder()
+    expect(run('scripts/write-sha256sums.mjs', [], root).code).toBe(0)
+    const listed = fs
+      .readFileSync(path.join(root, 'dist', 'SHA256SUMS'), 'utf8')
+      .trimEnd()
+      .split('\n')
+    const dirs = ['schemes', 'guides', 'accesses', 'crosswalks', 'contexts']
+    const files = dirs.flatMap((dir) =>
+      fs.readdirSync(path.join(root, 'scheme-folder', dir)).map((name) => `${dir}/${name}`),
+    )
+    expect(listed.map((line) => line.slice(66)).sort()).toEqual(files.sort())
+    expect(listed.map((line) => line.slice(66))).toEqual(
+      listed.map((line) => line.slice(66)).sort(),
+    )
+    for (const line of listed) {
+      const [digest, name] = [line.slice(0, 64), line.slice(66)]
+      const bytes = fs.readFileSync(path.join(root, 'scheme-folder', name))
+      expect(digest).toBe(createHash('sha256').update(bytes).digest('hex'))
+    }
+  })
+
+  it('changes the SHA256SUMS line when a definition file changes', () => {
+    const root = repoWithMutableFolder()
+    const sums = path.join(root, 'dist', 'SHA256SUMS')
+    run('scripts/write-sha256sums.mjs', [], root)
+    const before = fs.readFileSync(sums, 'utf8')
+    fs.appendFileSync(path.join(root, 'scheme-folder', 'schemes', 'tlp@2.0.0.yaml'), '# edited\n')
+    run('scripts/write-sha256sums.mjs', [], root)
+    const changed = fs
+      .readFileSync(sums, 'utf8')
+      .split('\n')
+      .filter((line, i) => line !== before.split('\n')[i])
+    expect(changed).toHaveLength(1)
+    expect(changed[0]).toContain('schemes/tlp@2.0.0.yaml')
+  })
+
   it('refuses to compile an invalid suite', () => {
     const root = repoWithMutableFolder()
     const dir = path.join(root, 'scheme-folder', 'test-suites')
@@ -223,118 +273,6 @@ describe('npm run build', () => {
     expect(result.code).toBe(1)
     expect(result.err).toContain('refusing to build from invalid suites')
     expect(fs.existsSync(path.join(root, 'dist', 'test-suites'))).toBe(false)
-  })
-
-  it('emits one wrapped JSON per definition plus the context index', () => {
-    const root = repoWithMutableFolder()
-    expect(run('scripts/bundle-schemes.mjs', [], root).code).toBe(0)
-
-    const outDir = path.join(root, 'dist', 'schemes')
-    expect(fs.readdirSync(outDir).sort()).toEqual([
-      'access-control-rules@1.0.0.access.json',
-      'access-control@1.0.0.json',
-      'acme-handling-to-tlp@1.0.0.crosswalk.json',
-      'acme-handling@1.0.0.json',
-      'cedar-valley-access@1.0.0.access.json',
-      'cedar-valley-guide@1.0.0.guide.json',
-      'cedar-valley-handling-access@1.0.0.access.json',
-      'cedar-valley-handling-guide@1.0.0.guide.json',
-      'cedar-valley-handling-to-protection@1.0.0.crosswalk.json',
-      'cedar-valley-handling@1.0.0.json',
-      'cedar-valley-protection-access@1.0.0.access.json',
-      'cedar-valley-protection-guide@1.0.0.guide.json',
-      'cedar-valley-protection@1.0.0.json',
-      'cedar-valley@1.0.0.json',
-      'comms-guide@1.0.0.guide.json',
-      'contexts.json',
-      'corporate-tiers@1.0.0.json',
-      'cvss-31-to-40@1.0.0.crosswalk.json',
-      'cvss-40-to-31@1.0.0.crosswalk.json',
-      'cvss-v4@4.0.0.json',
-      'cvss@3.1.0.json',
-      'demo-access-policy@1.0.0.access.json',
-      'demo-data-guide@1.0.0.guide.json',
-      'demo-scheme@1.0.0.json',
-      'llm-classify-demo-guide@1.0.0.guide.json',
-      'llm-classify-demo-scheme@1.0.0.json',
-      'pet-adoption-intake@1.0.0.guide.json',
-      'pet-adoption@1.0.0.json',
-      'tlp@2.0.0.json',
-    ])
-
-    const tlp = JSON.parse(fs.readFileSync(path.join(outDir, 'tlp@2.0.0.json'), 'utf-8'))
-    expect(Object.keys(tlp)).toEqual(['scheme'])
-    expect(tlp.scheme.id).toBe('tlp')
-
-    const crosswalk = JSON.parse(
-      fs.readFileSync(path.join(outDir, 'cvss-40-to-31@1.0.0.crosswalk.json'), 'utf-8'),
-    )
-    expect(Object.keys(crosswalk)).toEqual(['crosswalk'])
-    expect(crosswalk.crosswalk).toMatchObject({
-      id: 'cvss-40-to-31',
-      source_scheme: { id: 'cvss-v4', version: '4.0.0' },
-      target_scheme: { id: 'cvss', version: '3.1.0' },
-    })
-
-    const contexts = JSON.parse(fs.readFileSync(path.join(outDir, 'contexts.json'), 'utf-8'))
-    expect(
-      contexts.contexts.map(
-        (context: { id: string; version: string }) => `${context.id}@${context.version}`,
-      ),
-    ).toEqual([
-      'access-control-demo@1.0.0',
-      'cedar-valley-handling-to-protection@1.0.0',
-      'cedar-valley-handling@1.0.0',
-      'cedar-valley-protection@1.0.0',
-      'cedar-valley@1.0.0',
-      'corporate-tiers@1.0.0',
-      'corporate-to-tlp-demo@1.0.0',
-      'cvss@1.0.0',
-      'guidebook-demo@1.0.0',
-      'llm-classify-demo-scheme-only@1.0.0',
-      'llm-classify-demo@1.0.0',
-      'pet-adoption@1.0.0',
-      'tlp@1.0.0',
-      'access-control-demo@latest',
-      'cedar-valley-handling-to-protection@latest',
-      'cedar-valley-handling@latest',
-      'cedar-valley-protection@latest',
-      'cedar-valley@latest',
-      'corporate-tiers@latest',
-      'corporate-to-tlp-demo@latest',
-      'cvss@latest',
-      'guidebook-demo@latest',
-      'llm-classify-demo-scheme-only@latest',
-      'llm-classify-demo@latest',
-      'pet-adoption@latest',
-      'tlp@latest',
-    ])
-    expect(
-      contexts.contexts.find((context: { id: string }) => context.id === 'cedar-valley').scheme,
-    ).toEqual({ id: 'cedar-valley', version: '1.0.0' })
-    for (const id of ['cedar-valley-handling', 'cedar-valley-protection', 'cedar-valley']) {
-      expect(
-        contexts.contexts
-          .filter((context: { id: string }) => context.id === id)
-          .map((context: { scheme: { id: string; version: string } }) => context.scheme),
-      ).toEqual([
-        { id, version: '1.0.0' },
-        { id, version: '1.0.0' },
-      ])
-    }
-  })
-
-  it('refuses to write a dist from an invalid document', () => {
-    const root = repoWithMutableFolder()
-    const scheme = path.join(root, 'scheme-folder', 'schemes', 'tlp@2.0.0.yaml')
-    fs.writeFileSync(
-      scheme,
-      fs.readFileSync(scheme, 'utf-8').replace('  version: 2.0.0', '  version: []'),
-    )
-    const result = run('scripts/bundle-schemes.mjs', [], root)
-    expect(result.code).toBe(1)
-    expect(result.err).toContain('refusing to build an invalid folder')
-    expect(fs.existsSync(path.join(root, 'dist', 'schemes'))).toBe(false)
   })
 
   it('refuses a definition that is not wrapped in its kind envelope', () => {
@@ -349,11 +287,9 @@ describe('npm run build', () => {
       .join('\n')
     fs.writeFileSync(scheme, bare)
 
-    for (const script of ['scripts/bundle-schemes.mjs', 'scripts/fmt-folder.mjs']) {
-      const result = run(script, [], root)
-      expect(result.code).not.toBe(0)
-      expect(result.err).toContain('must be wrapped in a top-level `scheme:` key')
-    }
-    expect(fs.existsSync(path.join(root, 'dist', 'schemes'))).toBe(false)
+    expect(run('scripts/validate-folder.mjs', [], root).code).toBe(1)
+    const formatted = run('scripts/fmt-folder.mjs', [], root)
+    expect(formatted.code).not.toBe(0)
+    expect(formatted.err).toContain('must be wrapped in a top-level `scheme:` key')
   })
 })

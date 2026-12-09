@@ -30,7 +30,7 @@ guide:
       category: comms
       outcome:
         rendered: LEVEL-A
-    - id: crypto_key
+    - id: crypto-key
       name: Cryptographic Key
       description: Encryption key material or key ID
       keywords:
@@ -41,7 +41,7 @@ guide:
       category: comms
       outcome:
         rendered: LEVEL-C
-    - id: freq_callsign
+    - id: frequency-callsign
       name: Frequency + Call Sign
       description: Linking a frequency to a specific unit
       when:

@@ -19,6 +19,7 @@ Apache-2.0: three drawn from public standards, the Traffic Light Protocol
 (`tlp`), CVSS v3.1 (`cvss`), and CVSS v4.0 (`cvss-v4`), and three fictional
 Cedar Valley teaching schemes (`cedar-valley-protection`,
 `cedar-valley-handling`, and `cedar-valley`) with their guides and access
-policies. Schemes ship compiled under `dist/schemes/`. Every scheme carries
+policies. The package ships the authored YAML of each scheme as a string
+export. Every scheme carries
 test suites in the `schemes.ezclassify.com/v1` suite format, compiled under
 `dist/test-suites/`.

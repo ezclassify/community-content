@@ -61,9 +61,4 @@ describe('compareVersions', () => {
     expect(order('not-a-version', 'zzz')).toBe(-1)
     expect(order('1.0', '1.0')).toBe(0)
   })
-
-  it('reads the highest version out of a list', () => {
-    expect(evaluate("lib.highestVersion(['1.0.0', '20161231.0.0', '2.5.1'])")).toBe('20161231.0.0')
-    expect(evaluate("lib.highestVersion(['1.0.0-rc.1', '1.0.0'])")).toBe('1.0.0')
-  })
 })

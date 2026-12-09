@@ -8,8 +8,8 @@
  *   1. `npm pack`s the package into a temp dir outside the repo.
  *   2. Installs the tarball into a fresh scratch project.
  *   3. require()s and import()s every declared entry point (exports map,
- *      including subpaths) and checks the data/file exports (./*,
- *      contexts.json) actually resolve.
+ *      including subpaths) and checks the data/file exports (./test-suites/*,
+ *      test-suites.json) actually resolve.
  *   4. checks that no shipped file points at a source map the `files` field
  *      leaves out of the tarball.
  *   5. type-checks the shipped declarations from that scratch project with
