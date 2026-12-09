@@ -37,6 +37,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+    OVERALL_TIMEOUT_MS,
     advisoryRequest,
     collectThirdPartyPackages,
     judgeYoungEntry,
@@ -91,7 +92,7 @@ function parseArguments(argv) {
  * throws. A result with another page counts as advised; the gate's judgment
  * reads every page before anything is admitted.
  */
-async function findAdvised(entries, advisoryApi) {
+async function findAdvised(entries, advisoryApi, deadline) {
     const advised = new Set();
     for (let start = 0; start < entries.length; start += BATCH_SIZE) {
         const chunk = entries.slice(start, start + BATCH_SIZE);
@@ -104,6 +105,7 @@ async function findAdvised(entries, advisoryApi) {
                     package: { name, ecosystem: 'npm' },
                 })),
             },
+            deadline,
         );
         if (
             !isPlainObject(document) ||
@@ -231,13 +233,20 @@ async function main() {
     }
     if (unique.size === 0) return;
 
+    // One bound over every advisory and registry request of the run, so a slow
+    // source cannot stall the resolve. The cutoff resolve stands when it passes.
+    const deadline = AbortSignal.timeout(OVERALL_TIMEOUT_MS);
+    const why = (cause) =>
+        deadline.aborted
+            ? `the run passed its ${OVERALL_TIMEOUT_MS} ms time bound`
+            : cause instanceof Error
+              ? cause.message
+              : String(cause);
     let advised;
     try {
-        advised = await findAdvised([...unique.values()], advisoryApi);
+        advised = await findAdvised([...unique.values()], advisoryApi, deadline);
     } catch (cause) {
-        log(
-            `the advisory source could not be read (${cause instanceof Error ? cause.message : String(cause)}); the cutoff resolve stands.`,
-        );
+        log(`the advisory source could not be read (${why(cause)}); the cutoff resolve stands.`);
         return;
     }
     if (advised.size === 0) {
@@ -261,10 +270,12 @@ async function main() {
             packument = await advisoryRequest(
                 `${registry}/${name.replace('/', '%2f')}`,
                 `the versions of ${name}`,
+                undefined,
+                deadline,
             );
         } catch (cause) {
             log(
-                `${label} has an advisory and the registry could not list newer versions (${cause instanceof Error ? cause.message : String(cause)}); it stays.`,
+                `${label} has an advisory and the registry could not list newer versions (${why(cause)}); it stays.`,
             );
             continue;
         }
@@ -292,6 +303,7 @@ async function main() {
                 advisoryApi,
                 publicOrigin,
                 false,
+                deadline,
             );
             if (verdict?.reason !== undefined) {
                 log(

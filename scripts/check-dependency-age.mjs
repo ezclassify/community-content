@@ -137,6 +137,25 @@ const DEFAULT_REGISTRY = 'https://registry.npmjs.org';
  * public registry, not a load test.
  */
 const REQUEST_TIMEOUT_MS = 20_000;
+
+/**
+ * One bound over every advisory request of a run, so a source that accepts
+ * connections and never answers cannot stall it. `EZCLASSIFY_DEPENDENCY_AGE_OVERALL_TIMEOUT_MS`
+ * shortens it for tests.
+ */
+export const OVERALL_TIMEOUT_MS = resolveOverallTimeout();
+
+function resolveOverallTimeout() {
+    const raw = process.env['EZCLASSIFY_DEPENDENCY_AGE_OVERALL_TIMEOUT_MS'];
+    if (raw === undefined || raw === '') return 15 * 60_000;
+    const milliseconds = Number(raw);
+    if (!Number.isInteger(milliseconds) || milliseconds <= 0) {
+        throw new Error(
+            `The overall time bound must be a positive number of milliseconds, got "${raw}".`,
+        );
+    }
+    return milliseconds;
+}
 const MAX_CONCURRENT_REQUESTS = 8;
 const MAX_ATTEMPTS = 3;
 
@@ -422,7 +441,7 @@ async function fetchPublishTimes(registry, name) {
 }
 
 /** One request to the advisory source, bounded by the per-request timeout. */
-export async function advisoryRequest(url, what, body) {
+export async function advisoryRequest(url, what, body, deadline) {
     let response;
     try {
         response = await fetch(url, {
@@ -431,7 +450,10 @@ export async function advisoryRequest(url, what, body) {
                 accept: 'application/json',
                 ...(body === undefined ? {} : { 'content-type': 'application/json' }),
             },
-            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+            signal: AbortSignal.any([
+                AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+                ...(deadline === undefined ? [] : [deadline]),
+            ]),
         });
     } catch (cause) {
         throw new Error(
@@ -471,10 +493,12 @@ function validateAffected(record, malformed) {
 }
 
 /** One full record from `GET /v1/vulns/{id}`. */
-async function fetchAdvisoryRecord(advisoryApi, id) {
+async function fetchAdvisoryRecord(advisoryApi, id, deadline) {
     const record = await advisoryRequest(
         `${advisoryApi}/v1/vulns/${encodeURIComponent(id)}`,
         `advisory ${id}`,
+        undefined,
+        deadline,
     );
     if (!isPlainObject(record) || record.id !== id) {
         throw new Error(`${advisoryApi} sent a malformed record for advisory ${id}`);
@@ -491,18 +515,23 @@ async function fetchAdvisoryRecord(advisoryApi, id) {
  * `GET /v1/vulns/{id}` record when `complete` is set; that record needs the
  * requested id, an `affected` list and its own withdrawal status.
  */
-async function fetchAdvisories(advisoryApi, name, version, complete) {
+async function fetchAdvisories(advisoryApi, name, version, complete, deadline) {
     const what = `advisories for ${name}@${version}`;
     const malformed = (detail) =>
         new Error(`${advisoryApi} sent a malformed answer for ${what}: ${detail}`);
     const records = [];
     let pageToken;
     for (let page = 0; page < MAX_ADVISORY_PAGES; page += 1) {
-        const document = await advisoryRequest(`${advisoryApi}/v1/query`, what, {
-            version,
-            package: { name, ecosystem: OSV_ECOSYSTEM },
-            ...(pageToken === undefined ? {} : { page_token: pageToken }),
-        });
+        const document = await advisoryRequest(
+            `${advisoryApi}/v1/query`,
+            what,
+            {
+                version,
+                package: { name, ecosystem: OSV_ECOSYSTEM },
+                ...(pageToken === undefined ? {} : { page_token: pageToken }),
+            },
+            deadline,
+        );
         if (!isPlainObject(document)) throw malformed('the body is not an object');
         if (document.vulns !== undefined && !Array.isArray(document.vulns)) {
             throw malformed('vulns is not an array');
@@ -525,7 +554,7 @@ async function fetchAdvisories(advisoryApi, name, version, complete) {
                 }
                 // The detailed record is validated as strictly as a query record
                 // and its own withdrawal status decides.
-                const detail = await fetchAdvisoryRecord(advisoryApi, record.id);
+                const detail = await fetchAdvisoryRecord(advisoryApi, record.id, deadline);
                 if (detail.affected === undefined) {
                     throw malformed(`${record.id} has no affected list`);
                 }
@@ -813,6 +842,7 @@ export async function judgeYoungEntry(
     advisoryApi,
     publicOrigin,
     baseJudged = true,
+    deadline = undefined,
 ) {
     const artifact = { id: entry.integrity, registry: entry.registry };
     if (!artifact.id || base === null) return null;
@@ -836,7 +866,13 @@ export async function judgeYoungEntry(
     try {
         const fixes = new Map();
         for (const version of replaced) {
-            for (const record of await fetchAdvisories(advisoryApi, entry.name, version, true)) {
+            for (const record of await fetchAdvisories(
+                advisoryApi,
+                entry.name,
+                version,
+                true,
+                deadline,
+            )) {
                 const verdict = judgeAdvisory(record, entry.name, version, entry.version);
                 if (verdict.kind === 'unrelated') continue;
                 if (verdict.kind === 'unproven') return null;
@@ -844,13 +880,16 @@ export async function judgeYoungEntry(
             }
         }
         if (fixes.size === 0) return null;
-        if ((await fetchAdvisories(advisoryApi, entry.name, entry.version, false)).length > 0) {
+        if (
+            (await fetchAdvisories(advisoryApi, entry.name, entry.version, false, deadline))
+                .length > 0
+        ) {
             return null;
         }
         return { replaced, fixes };
     } catch (cause) {
         return {
-            reason: `the advisory source could not confirm a security fix for ${entry.name}@${entry.version}: ${cause instanceof Error ? cause.message : String(cause)}`,
+            reason: `the advisory source could not confirm a security fix for ${entry.name}@${entry.version}: ${deadline?.aborted ? `the run passed its ${OVERALL_TIMEOUT_MS} ms time bound` : cause instanceof Error ? cause.message : String(cause)}`,
         };
     }
 }
@@ -983,6 +1022,7 @@ async function main() {
             baseLock === null
                 ? null
                 : lockVersions(baseLock, defaultRegistry, firstPartyRegistries);
+        const deadline = AbortSignal.timeout(OVERALL_TIMEOUT_MS);
         for (const entry of young) {
             const verdict = await judgeYoungEntry(
                 entry,
@@ -991,6 +1031,7 @@ async function main() {
                 advisoryApi,
                 new URL(defaultRegistry).origin,
                 base?.file === undefined,
+                deadline,
             );
             if (verdict === null) {
                 violations.push(entry);
