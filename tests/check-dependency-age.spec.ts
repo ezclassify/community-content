@@ -767,6 +767,7 @@ describe('dependency quarantine guard, packages already on the base and security
     function eventScenario(name: string): {
       lockfile: string
       baseSha: string
+      advancedSha: string
       eventFile: (body: unknown) => string
     } {
       young(name, '1.0.1')
@@ -779,7 +780,11 @@ describe('dependency quarantine guard, packages already on the base and security
         'base',
       )
       // The base branch has advanced to a lockfile that already holds the candidate.
-      commitLock(origin, [{ name, version: '1.0.1', integrity: 'sha512-new' }], 'advanced')
+      const advancedSha = commitLock(
+        origin,
+        [{ name, version: '1.0.1', integrity: 'sha512-new' }],
+        'advanced',
+      )
       const local = mkdtempSync(resolve(tmpdir(), 'ezclassify-dependency-age-local-'))
       git(local, 'init', '-q')
       git(local, 'remote', 'add', 'origin', origin)
@@ -789,7 +794,7 @@ describe('dependency quarantine guard, packages already on the base and security
         writeFileSync(file, JSON.stringify(body))
         return file
       }
-      return { lockfile: resolve(local, 'package-lock.json'), baseSha, eventFile }
+      return { lockfile: resolve(local, 'package-lock.json'), baseSha, advancedSha, eventFile }
     }
 
     it('compares the event commit, fetched by SHA, even after the base branch has advanced', async () => {
@@ -806,6 +811,17 @@ describe('dependency quarantine guard, packages already on the base and security
       const push = await run(lockfile, env(eventFile({ before: baseSha })))
       expect(push.status).toBe(0)
       expect(push.output).toContain('security fix: event-lib@1.0.1')
+    })
+
+    it('reads a pull request event only through its base, never its before', async () => {
+      // A pull request's `before` is its previous head, which already holds the candidate.
+      const { lockfile, advancedSha, eventFile } = eventScenario('prbefore-lib')
+      const result = await run(lockfile, {
+        EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API: advisoryApi,
+        GITHUB_EVENT_PATH: eventFile({ pull_request: { base: {} }, before: advancedSha }),
+      })
+      refused(result)
+      expect(result.output).toContain('no readable base commit')
     })
 
     it('admits nothing early, with one plain line, when the event gives no readable commit', async () => {

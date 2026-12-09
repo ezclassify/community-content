@@ -39,16 +39,19 @@
  * event that closes the SEMVER or ECOSYSTEM interval containing the replaced
  * version, at or below the candidate, with the candidate outside every range and
  * `versions` list of every entry for this package in that advisory. An open
- * interval, `last_affected`, `limit`, a GIT range, a `versions` list alone, an
- * event that is not semver or a range with no `introduced` event gives no
- * evidence and the advisory is unresolved, which refuses. An advisory is
- * unrelated only when a complete valid record shows no entry for this package
- * containing the replaced version. OSV must also hold no active advisory for the
- * candidate. The admission line names each advisory with the fixed version that
- * covers the candidate. A new package, an unreadable base, no base, or an OSV
- * answer that is malformed or incomplete (wrong envelope, bad continuation
- * token, too many pages, unreachable) leaves the package refused. OSV is asked
- * only about artifacts that are inside the window.
+ * interval, `last_affected`, `limit` or a `versions` list alone gives no
+ * evidence, and a SEMVER or ECOSYSTEM range with an event that is not semver or
+ * no `introduced` event leaves the advisory unresolved; either refuses. Ranges
+ * of any other type, such as GIT, carry commit hashes and are skipped as no
+ * evidence; the advisory is judged on its SEMVER and ECOSYSTEM ranges and
+ * `versions` lists. An advisory is unrelated only when a complete valid record
+ * shows no entry for this package containing the replaced version. OSV must
+ * also hold no active advisory for the candidate. The admission line names each
+ * advisory with the fixed version that covers the candidate. A new package, an
+ * unreadable base, no base, or an OSV answer that is malformed or incomplete
+ * (wrong envelope, bad continuation token, too many pages, unreachable) leaves
+ * the package refused. OSV is asked only about artifacts that are inside the
+ * window.
  *
  * The base is the merge base of HEAD and `--base-ref`. With no base ref flag,
  * env or `BASE_SHA`, the base is read from the CI event file named by
@@ -672,7 +675,11 @@ function eventBaseSha() {
     if (!eventPath) return null;
     try {
         const event = JSON.parse(readFileSync(eventPath, 'utf8'));
-        const sha = event?.pull_request?.base?.sha ?? event?.before;
+        // A pull request event's `before` is the previous head of the pull
+        // request, not its base, so it is read only for a push.
+        const sha = isPlainObject(event?.pull_request)
+            ? event.pull_request.base?.sha
+            : event?.before;
         return isCommitId(sha) ? sha : null;
     } catch {
         return null;
