@@ -18,7 +18,11 @@ Third-party entries are pinned by `resolved` + `integrity`, as usual. First-part
 of this repo's own dependencies are republished in place with changing
 integrity hashes, so pinning them would break the next `npm ci` the moment one
 is republished. `npm run deps:relock` produces this shape in one step: a
-date-bounded resolve of the third-party tree, followed by an unbounded
+date-bounded resolve of the third-party tree (after which
+`scripts/select-security-fixes.mjs` moves a vulnerable version to the lowest
+newer version the age gate admits as a security fix, and keeps the bounded
+lockfile as `node_modules/.cutoff-package-lock.json`, the base the gate judges
+a fix against), followed by an unbounded
 re-add of first-party packages, followed by stripping `resolved`/`integrity`
 from the first-party entries. `npm ci` then re-resolves those through
 whichever `@ezclassify:registry` the running environment configures.

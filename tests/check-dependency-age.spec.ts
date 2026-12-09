@@ -846,6 +846,35 @@ describe('dependency quarantine guard, packages already on the base and security
     expect(result.output).toContain('twin-lib@1.0.1 published')
   })
 
+  it('judges a fix against a base lockfile on disk, which admits nothing by holding it', async () => {
+    const write = (entries: Locked[]): string => {
+      const dir = mkdtempSync(resolve(tmpdir(), 'ezclassify-dependency-age-file-'))
+      const file = resolve(dir, 'package-lock.json')
+      writeFileSync(file, lockText(entries))
+      return file
+    }
+    const fileBase = (file: string): Record<string, string> => ({
+      EZCLASSIFY_DEPENDENCY_AGE_BASE_LOCKFILE: file,
+      EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API: advisoryApi,
+    })
+    young('filefix-lib', '1.0.1')
+    advisories['filefix-lib@1.0.0'] = [osv('GHSA-1601', 'filefix-lib', upTo('1.0.1'))]
+    const base = write([{ name: 'filefix-lib', version: '1.0.0', integrity: 'sha512-old' }])
+    const head = write([{ name: 'filefix-lib', version: '1.0.1', integrity: 'sha512-new' }])
+    const fixed = await run(head, { ...fileBase(base) })
+    expect(fixed.status, fixed.output).toBe(0)
+    expect(fixed.output).toContain('security fix: filefix-lib@1.0.1 replaces 1.0.0')
+
+    young('fileheld-lib', '2.0.0')
+    const held = write([{ name: 'fileheld-lib', version: '2.0.0', integrity: 'sha512-same' }])
+    const unchanged = await run(held, { ...fileBase(held) })
+    refused(unchanged)
+
+    const missing = await run(held, { ...fileBase(`${held}.absent`) })
+    refused(missing)
+    expect(missing.output).toContain('could not be read')
+  })
+
   describe('base commit from the CI event', () => {
     /** An origin whose main moved on to a head that already holds 1.0.1, and the event naming the commit before that. */
     function eventScenario(name: string): {
