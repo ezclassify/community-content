@@ -38,7 +38,10 @@ guide:
           - { id: ANY_HOME, category: household }
 
     - id: large-animal-signal
-      name: Large-animal weight signal
+      name: Animal being placed weighs at least 60 pounds
+      description: >
+        Select when this weight belongs to the animal being placed and the
+        shelter requires an experienced home at this weight.
       category: home
       match:
         - type: regex
