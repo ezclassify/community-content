@@ -1,8 +1,9 @@
-# Notional guide for the website LLM classify demo.
 guide:
   id: llm-classify-demo-guide
   version: 1.0.0
   name: LLM-classify Demo Guide
+  documentation: |-
+    Notional guide for the website LLM classify demo.
   description: Notional rules for the LLM-classify demo scheme.
   categories:
     - id: sensitive

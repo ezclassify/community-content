@@ -1,19 +1,20 @@
-# CVSS 3.1 to CVSS 4.0: a reviewed migration aid, partial on purpose.
-#
-# It carries only the metrics whose values CVSS 4.0 keeps unchanged: Attack Vector,
-# Privileges Required, Low Attack Complexity, no User Interaction and Proof-of-Concept
-# exploit maturity. Every metric that 4.0 split, renamed or redefined comes back as a
-# review outcome for an analyst, and the Temporal metrics 4.0 retired come back as
-# omissions. A translation through this file never produces a scorable v4.0 vector on
-# its own. Keep the 3.1 source vector and finish the review before scoring.
-#
-# EzClassify community content maintains this file. It follows the CVSS 4.0
-# specification and FIRST’s summary of what changed, and it is not an official FIRST
-# crosswalk.
 crosswalk:
   id: cvss-31-to-40
   version: 1.0.0
   name: CVSS 3.1 to 4.0 reviewed migration aid
+  documentation: |-
+    CVSS 3.1 to CVSS 4.0: a reviewed migration aid, partial on purpose.
+
+    It carries only the metrics whose values CVSS 4.0 keeps unchanged: Attack Vector,
+    Privileges Required, Low Attack Complexity, no User Interaction and Proof-of-Concept
+    exploit maturity. Every metric that 4.0 split, renamed or redefined comes back as a
+    review outcome for an analyst, and the Temporal metrics 4.0 retired come back as
+    omissions. A translation through this file never produces a scorable v4.0 vector on
+    its own. Keep the 3.1 source vector and finish the review before scoring.
+
+    EzClassify community content maintains this file. It follows the CVSS 4.0
+    specification and FIRST’s summary of what changed, and it is not an official FIRST
+    crosswalk.
   description: Carry unchanged exploitability values and expose every changed, retired, or unresolved metric.
   guidance: Preserve the 3.1 source and require an analyst to complete every review outcome before scoring v4.0.
   citation: https://www.first.org/cvss/v4.0/
@@ -24,8 +25,9 @@ crosswalk:
     id: cvss-v4
     version: 4.0.0
   mappings:
-    # Exploitability metrics 4.0 keeps as they were.
     - id: carry-attack_vector-AV_N
+      documentation: |-
+        Exploitability metrics 4.0 keeps as they were.
       source:
         category: attack_vector
         concept: AV_N
@@ -81,9 +83,10 @@ crosswalk:
       authority: EzClassify community migration policy
       citation: https://www.first.org/cvss/v4.0/specification-document
 
-    # 3.1 High complexity covers what 4.0 splits into Attack Complexity and
-    # Attack Requirements.
     - id: review-attack_complexity-AC_H
+      documentation: |-
+        3.1 High complexity covers what 4.0 splits into Attack Complexity and
+        Attack Requirements.
       source:
         category: attack_complexity
         concept: AC_H
@@ -149,10 +152,11 @@ crosswalk:
       reason: CVSS 4.0 splits Required into Passive and Active; the 3.1 value does not identify which one applies.
       authority: https://www.first.org/cvss/v4.0/
 
-    # Scope and the three impact metrics. 4.0 retires Scope and asks for
-    # separate Vulnerable System and Subsequent System impact, which a 3.1
-    # vector does not record.
     - id: review-scope-S_U
+      documentation: |-
+        Scope and the three impact metrics. 4.0 retires Scope and asks for
+        separate Vulnerable System and Subsequent System impact, which a 3.1
+        vector does not record.
       source:
         category: scope
         concept: S_U
@@ -261,9 +265,10 @@ crosswalk:
       guidance: A qualified analyst must choose the v4.0 value from current vulnerability evidence.
       citation: https://www.first.org/cvss/v4.0/
 
-    # Temporal metrics. Exploit maturity partly survives in 4.0 as Exploit
-    # Maturity; Remediation Level and Report Confidence are gone.
     - id: omit-exploit-maturity-not-defined
+      documentation: |-
+        Temporal metrics. Exploit maturity partly survives in 4.0 as Exploit
+        Maturity; Remediation Level and Report Confidence are gone.
       source:
         category: exploit_code_maturity
         concept: E_X
@@ -388,8 +393,9 @@ crosswalk:
       authority: EzClassify community migration policy
       citation: https://www.first.org/cvss/v4.0/
 
-    # Environmental Security Requirements.
     - id: review-confidentiality_requirement-CR_X
+      documentation: |-
+        Environmental Security Requirements.
       source:
         category: confidentiality_requirement
         concept: CR_X

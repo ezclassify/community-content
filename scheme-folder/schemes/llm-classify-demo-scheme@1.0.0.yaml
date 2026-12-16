@@ -1,9 +1,10 @@
-# Compact two-category scheme for the website LLM classify demo. A marked section covers
-# everything up to the next marked section.
 scheme:
   id: llm-classify-demo-scheme
   version: 1.0.0
   name: LLM-classify Demo Scheme
+  documentation: |-
+    Compact two-category scheme for the website LLM classify demo. A marked section covers
+    everything up to the next marked section.
   description: Two categories (level / controls) for the LLM-classify demo.
   data:
     categories:

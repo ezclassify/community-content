@@ -1,9 +1,10 @@
-# Fictional, organization-owned decisions that carry acme-handling markings to TLP 2.0, or send
-# them to review. The website cross-scheme demo runs it.
 crosswalk:
   id: acme-handling-to-tlp
   version: 1.0.0
   name: Acme handling to TLP 2.0
+  documentation: |-
+    Fictional, organization-owned decisions that carry acme-handling markings to TLP 2.0, or send
+    them to review. The website cross-scheme demo runs it.
   description: Fictional, organization-owned decisions for this demo.
   guidance: Carry only mappings Acme approved; route review outcomes to the information owner.
   citation: https://www.first.org/tlp/

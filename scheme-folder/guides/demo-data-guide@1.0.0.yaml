@@ -1,8 +1,9 @@
-# Data handling guide for the website marking guide demo. Its rules are illustrative.
 guide:
   id: demo-data-guide
   version: 1.0.0
   name: Data Handling Guide
+  documentation: |-
+    Data handling guide for the website marking guide demo. Its rules are illustrative.
   description: >-
     Select the facts you can confirm. Select a relationship only when the text makes that link.
   categories:

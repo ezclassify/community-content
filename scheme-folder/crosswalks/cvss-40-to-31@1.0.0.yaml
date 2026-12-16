@@ -1,23 +1,24 @@
-# CVSS 4.0 to CVSS 3.1, derived with the conversion rubric FIRST publishes in its CVSS FAQ
-# (https://www.first.org/cvss/faq). This file applies that rubric to EzClassify crosswalk
-# mappings and selections. It is not an official FIRST crosswalk, and FIRST does not
-# review or publish it.
-#
-# A complete 4.0 Base vector translates to a complete 3.1 Base vector, plus Exploit Code
-# Maturity when the 4.0 vector carries Exploit Maturity. The rubric works across fields,
-# so three selections do the cross-field work: Attack Requirements folds into Attack
-# Complexity, Scope comes from subsequent-system impact, and one impact domain, vulnerable
-# system or subsequent system, becomes the 3.1 Confidentiality, Integrity and Availability
-# set. The 4.0 Supplemental metrics have no 3.1 field and come back as omissions.
-#
-# The rubric reads no 4.0 Environmental metric, so the Security Requirements, the Modified
-# Base metrics and every explicit Not Defined (X) value come back as omissions too. Only
-# the qualitative severity rating has no rule; it comes back unmapped, which makes the
-# translation partial.
 crosswalk:
   id: cvss-40-to-31
   version: 1.0.0
   name: CVSS 4.0 to 3.1 FIRST-aligned derivation
+  documentation: |-
+    CVSS 4.0 to CVSS 3.1, derived with the conversion rubric FIRST publishes in its CVSS FAQ
+    (https://www.first.org/cvss/faq). This file applies that rubric to EzClassify crosswalk
+    mappings and selections. It is not an official FIRST crosswalk, and FIRST does not
+    review or publish it.
+
+    A complete 4.0 Base vector translates to a complete 3.1 Base vector, plus Exploit Code
+    Maturity when the 4.0 vector carries Exploit Maturity. The rubric works across fields,
+    so three selections do the cross-field work: Attack Requirements folds into Attack
+    Complexity, Scope comes from subsequent-system impact, and one impact domain, vulnerable
+    system or subsequent system, becomes the 3.1 Confidentiality, Integrity and Availability
+    set. The 4.0 Supplemental metrics have no 3.1 field and come back as omissions.
+
+    The rubric reads no 4.0 Environmental metric, so the Security Requirements, the Modified
+    Base metrics and every explicit Not Defined (X) value come back as omissions too. Only
+    the qualitative severity rating has no rule; it comes back unmapped, which makes the
+    translation partial.
   description: Derive a complete CVSS 3.1 Base vector from the clearer CVSS 4.0 assessment data.
   guidance: >-
     Apply FIRST’s published rubric programmatically: fold Attack Requirements into Attack Complexity, derive Scope from subsequent-system impact, and select one complete impact domain.
@@ -29,8 +30,9 @@ crosswalk:
     id: cvss
     version: 3.1.0
   mappings:
-    # Base metrics whose values 3.1 shares.
     - id: carry-attack_vector-AV_N
+      documentation: |-
+        Base metrics whose values 3.1 shares.
       source:
         category: attack_vector
         concept: AV_N
@@ -141,8 +143,9 @@ crosswalk:
       authority: EzClassify community migration policy
       citation: https://www.first.org/cvss/v3.1/specification-document
 
-    # Threat metrics. Exploit Maturity maps back to Exploit Code Maturity.
     - id: carry-exploit-maturity-proof-of-concept
+      documentation: |-
+        Threat metrics. Exploit Maturity maps back to Exploit Code Maturity.
       source:
         category: exploit_maturity
         concept: E_P
@@ -176,8 +179,9 @@ crosswalk:
       authority: FIRST CVSS SIG conversion rubric
       citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
 
-    # Supplemental metrics. 3.1 has no field for any of them.
     - id: omit-safety-S_N
+      documentation: |-
+        Supplemental metrics. 3.1 has no field for any of them.
       source:
         category: safety
         concept: S_N
@@ -306,8 +310,9 @@ crosswalk:
       authority: EzClassify community migration policy
       citation: https://www.first.org/cvss/v3.1/specification-document
 
-    # Explicit Not Defined values of the Threat and Supplemental metrics.
     - id: omit-exploit_maturity-E_X
+      documentation: |-
+        Explicit Not Defined values of the Threat and Supplemental metrics.
       source:
         category: exploit_maturity
         concept: E_X
@@ -364,9 +369,10 @@ crosswalk:
       authority: EzClassify community migration policy
       citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
 
-    # Environmental metrics: Security Requirements and the Modified Base metrics,
-    # including their explicit Not Defined values. The rubric reads none of them.
     - id: omit-confidentiality_requirement-CR_X
+      documentation: |-
+        Environmental metrics: Security Requirements and the Modified Base metrics,
+        including their explicit Not Defined values. The rubric reads none of them.
       source:
         category: confidentiality_requirement
         concept: CR_X
@@ -823,8 +829,9 @@ crosswalk:
       authority: EzClassify community migration policy
       citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
   selections:
-    # Cross-field decisions from the FIRST rubric.
     - id: derive-attack-complexity
+      documentation: |-
+        Cross-field decisions from the FIRST rubric.
       strategy: first-match
       candidates:
         - id: high
