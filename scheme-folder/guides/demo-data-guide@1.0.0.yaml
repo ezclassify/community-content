@@ -4,8 +4,7 @@ guide:
   version: 1.0.0
   name: Data Handling Guide
   description: >-
-    Determine the correct marking for a paragraph based on the data elements it contains. Check all
-    applicable rules, or paste text for automatic analysis.
+    Select the facts you can confirm. Select a relationship only when the text makes that link.
   categories:
     - id: technical
       label: Technical Data
@@ -17,11 +16,6 @@ guide:
     - id: ip-address
       name: IP Address
       description: Any IP address, subnet, or CIDR block
-      keywords:
-        - ip
-        - address
-        - subnet
-        - CIDR
       match:
         - type: ipv4
         - type: cidr
@@ -32,46 +26,24 @@ guide:
     - id: network
       name: Network Identifier
       description: Named network, enclave, or segment
-      keywords:
-        - network
-        - enclave
-        - VLAN
-        - segment
       category: technical
       outcome:
         rendered: LEVEL-A
     - id: hostname
       name: Hostname
       description: Server or device hostname
-      keywords:
-        - hostname
-        - FQDN
-        - DNS
-      match:
-        - type: hostname
       category: technical
       outcome:
         rendered: LEVEL-A
     - id: facility
       name: Facility Location
       description: Physical building, campus, or datacenter
-      keywords:
-        - building
-        - facility
-        - campus
-        - datacenter
-        - rack
       category: location
       outcome:
         rendered: LEVEL-B
     - id: geo-coordinates
       name: Geographic Coordinates
       description: Latitude/longitude or grid coordinates
-      keywords:
-        - latitude
-        - longitude
-        - GPS
-        - grid
       match:
         - type: mgrs
       category: location
@@ -80,65 +52,35 @@ guide:
     - id: employee
       name: Employee Name
       description: Name of an employee or contractor
-      keywords:
-        - employee
-        - personnel
-        - staff
-        - contractor
-      match:
-        - type: email
       category: personnel
       outcome:
         rendered: LEVEL-A
     - id: org-chart
       name: Org Chart
       description: Reporting structure or hierarchy
-      keywords:
-        - org chart
-        - organization
-        - hierarchy
-        - reporting
       category: personnel
       outcome:
         rendered: LEVEL-B
     - id: ip-network
+      category: technical
       name: IP + Network
       description: Associating an IP with a specific network reveals topology
-      when:
-        all:
-          - has: ip-address
-          - has: network
       outcome:
         rendered: LEVEL-C//CTRL-TOPO
-      overrides:
-        - ip-address
-        - network
       rationale: Combining IP with network name reveals network topology
     - id: ip-facility
+      category: location
       name: IP + Facility
       description: Linking an IP to a physical location
-      when:
-        all:
-          - has: ip-address
-          - has: facility
       outcome:
         rendered: LEVEL-C//CTRL-LOC
-      overrides:
-        - ip-address
-        - facility
-      rationale: Combining technical and physical location data
+      rationale: Select only when the address identifies a device at this facility.
     - id: multi-location
+      category: location
       name: Multiple Location Factors
-      when:
-        all:
-          - has: facility
-          - has: geo-coordinates
       outcome:
         rendered: LEVEL-C//CTRL-LOC
-      overrides:
-        - facility
-        - geo-coordinates
-      rationale: Multiple location factors increase sensitivity
+      rationale: Select only when the coordinates locate the facility.
   target_schemes:
     - id: demo-scheme
       version: '*'

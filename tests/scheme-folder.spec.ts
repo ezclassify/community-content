@@ -157,3 +157,23 @@ describe('scheme folder', () => {
     ])
   })
 })
+
+describe('review evidence in the example guides', () => {
+  const rules = (id: string) =>
+    (parseDocument(path.join(folder, 'guides', id + '@1.0.0.yaml')) as {
+      guide: { rules: { id: string; keywords?: string[]; match?: unknown[]; when?: unknown }[] }
+    }).guide.rules
+
+  it('leaves relationships for the reviewer and avoids ordinary words as triggers', () => {
+    const examples = [...rules('comms-guide'), ...rules('demo-data-guide')]
+    expect(examples.filter((rule) => rule.keywords || rule.when)).toEqual([])
+    expect(examples.find((rule) => rule.id === 'ip-address')?.match).toBeDefined()
+    expect(examples.find((rule) => rule.id === 'employee')?.match).toBeUndefined()
+  })
+
+  it('does not infer species from a chip or household suitability from the word intake', () => {
+    const intake = rules('pet-adoption-intake')
+    expect(intake.find((rule) => rule.id === 'note-mentions-dog')?.match).toBeUndefined()
+    expect(intake.find((rule) => rule.id === 'default-home')?.keywords).toBeUndefined()
+  })
+})
