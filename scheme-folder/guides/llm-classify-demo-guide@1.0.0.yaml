@@ -9,23 +9,17 @@ guide:
       label: Sensitive content
   rules:
     - id: restricted-keywords
-      name: Restricted keywords
-      description: Mentions of restricted handling vocabulary.
+      name: Restricted handling
+      description: Training material subject to restricted handling.
       keywords:
-        - restricted
-        - controlled
-        - audit log
+        - restricted-handling training
       category: sensitive
       outcome:
         rendered: HIGH/CTRL-A
-      rationale: Mentions of restricted controls warrant the top tier in the demo.
+      rationale: Confirm that the handling restriction applies to this material.
     - id: operational-data
       name: Operational data
       description: Operational metrics that should be tagged at least at MED.
-      keywords:
-        - operational
-        - utilization
-        - remediation
       category: sensitive
       outcome:
         rendered: MED
