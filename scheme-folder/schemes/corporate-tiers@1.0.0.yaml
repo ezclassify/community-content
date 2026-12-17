@@ -1,9 +1,10 @@
-# Fictional corporate sensitivity tiers with handling caveats. The website multi-scheme and
-# platform demos mark with it.
 scheme:
   id: corporate-tiers
   version: 1.0.0
   name: Corporate Generic Sensitivity Tiers
+  documentation: |-
+    Fictional corporate sensitivity tiers with handling caveats. The website multi-scheme and
+    platform demos mark with it.
   description: >
     Four sensitivity tiers (Public, Internal, Confidential, Restricted) with optional handling
     caveats: DO NOT FORWARD, NEED TO KNOW, LEGAL HOLD, and CUSTOMER DATA.

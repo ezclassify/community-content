@@ -1,8 +1,9 @@
-# A generic scheme of levels and compartments for the website access control demo.
 scheme:
   id: access-control
   version: 1.0.0
   name: Access Control
+  documentation: |-
+    A generic scheme of levels and compartments for the website access control demo.
   description: A generic access control scheme with levels and compartments
   data:
     concepts:

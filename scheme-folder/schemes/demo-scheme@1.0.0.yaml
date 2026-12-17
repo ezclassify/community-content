@@ -1,8 +1,9 @@
-# A generic two-category scheme for the website marking guide demo.
 scheme:
   id: demo-scheme
   version: 1.0.0
   name: Demo Marking Scheme
+  documentation: |-
+    A generic two-category scheme for the website marking guide demo.
   description: A generic marking scheme for guide demonstration.
   data:
     categories:

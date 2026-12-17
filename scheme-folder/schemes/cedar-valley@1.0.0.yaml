@@ -509,12 +509,13 @@ scheme:
               category: allow_sharing_with
         - then:
             union: true
-  # Separators belong to the fields that write them: `//` between categories
-  # and `/` between a category's values. A comma an author typed instead is
-  # still read through separator_aliases: the tolerant pass substitutes the
-  # declared separator and reports the correction.
   parse: {}
   render:
+    documentation: |-
+      Separators belong to the fields that write them: `//` between categories
+      and `/` between a category's values. A comma an author typed instead is
+      still read through separator_aliases: the tolerant pass substitutes the
+      declared separator and reports the correction.
     color_from: level
     default: long
     formats:

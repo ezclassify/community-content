@@ -1,8 +1,9 @@
-# Communications guide for the website marking guide demo. Its rules are illustrative.
 guide:
   id: comms-guide
   version: 1.0.0
   name: Communications Guide
+  documentation: |-
+    Communications guide for the website marking guide demo. Its rules are illustrative.
   description: Guide rules for communications and transmission data.
   categories:
     - id: comms
