@@ -163,10 +163,11 @@ What `npm run validate` and the authoring runtime both hold a suite to:
   every crosswalk in the folder runs in at least one suite.
 - An assertion reads one value at an exact `path` into the operation's result
   and compares it with `equals`, `notEquals`, `contains`, `excludes`, `exists`
-  or `absent`. Array indices are path segments (`[errors, '0', constraintId]`).
+  or `absent`. Array indices are path segments. For example,
+  `[errors, '0', kind]` reads the first error's kind.
   There is no scripting and no snapshot.
-- Assert on concept ids and stable constraint ids, not on English message text.
-  Messages get reworded; ids do not.
+- Assert on concept IDs and error kinds. If a rule or requirement caused the
+  error, check its `ruleId`. An error's `id` is local to the result.
 
 Operations available to a case: `process`, `validate`, `explain`, `aggregate`,
 `render`, `suggest`, `suggestForCategories`, `schemeScan`, `guideScan`,
@@ -178,20 +179,20 @@ composition. The suites in
 
 ## Submitting a New Scheme
 
-1. Fork the repository and create a branch: `git checkout -b scheme/my-scheme-name`
-2. Add the definition to the scheme folder: `scheme-folder/schemes/my-scheme-name@1.0.0.yaml`
+1. Fork the repository and create a branch: `git checkout -b scheme/my-scheme`
+2. Add the definition to the scheme folder: `scheme-folder/schemes/my-scheme@1.0.0.yaml`
    (the file name must be `<id>@<version>.yaml`, matching the in-file `id` and `version`).
-3. Refresh the manifest: `npm run fmt`, then `npm run validate`.
-4. Add at least one test suite whose composition names the scheme, for example
-   `scheme-folder/test-suites/my-scheme-name-tests@1.0.0.yaml`. A scheme with no suite fails
+3. Add at least one test suite whose composition names the scheme, for example
+   `scheme-folder/test-suites/my-scheme-tests@1.0.0.yaml`. A scheme with no suite fails
    validation: shipping a marking system with no stated expected behavior is
    not something this catalog does.
-5. Add the scheme's docs under `schemes/<family>/my-scheme-name/`:
-    - [`README.md`](README.md): scheme description, stats, example marking, and a source
+4. Run `npm run fmt` to refresh the manifest.
+5. Add the scheme's docs under `schemes/<family>/my-scheme/`:
+    - `README.md`: scheme description, stats, example marking, and a source
       citation. Required.
-    - [`docs/`](docs/): optional supporting notes. `sources.md` for the full citation and
+    - `docs/`: optional supporting notes. `sources.md` for the full citation and
       `traceability.md` mapping each concept to its section of the source are
-      both encouraged for standards-heavy schemes. `sensitivity-marking/tlp/`
+      both encouraged for standards-heavy schemes. [TLP](schemes/sensitivity-marking/tlp/)
       shows the full layout.
 6. Run `npm run validate && npm test && npm run build`.
 7. Open a pull request.
@@ -203,27 +204,34 @@ composition. The suites in
 - [ ] Parse rules cover every concept the scheme expects to accept
 - [ ] At least one test suite, covering parse, render, and aggregation
       where the scheme supports them
-- [ ] Suites assert on concept IDs and constraint IDs, never English message text
+- [ ] Suites check concept IDs, error kinds and applicable rule or requirement IDs
 - [ ] README.md with description, source citation, and example
 - [ ] Vocabulary: use "scheme" in ids, file names, descriptions, and docs
 
 ## Scheme YAML Structure
 
-Every definition file wraps its content in a top-level `scheme:` key (a bare
-file is refused). Vocabulary lives under `data:`, rendering under `render:`.
+Wrap each scheme in a top-level `scheme:` key. List the categories the marking
+needs under `requirements:`, define the vocabulary under `data:` and describe
+how to write the marking under `render:`.
+
+This scheme requires exactly one level. `establishes: marking` makes the level
+necessary even for an empty marking and for each input to an aggregate.
+`single: true` limits the category to one value.
 
 ```yaml
 scheme:
     id: my-scheme # unique, lowercase, hyphenated
     version: 1.0.0
-    name: My Scheme Name
-    description: >
-        What this scheme classifies and its authoritative source.
+    name: Example Handling Levels
+    description: A two-level scheme for marking reports in a training exercise.
+    requirements:
+        - id: level-required
+          all_of: [level]
+          establishes: marking
     data:
         categories:
             - id: level
               label: Level
-              required: true
               single: true
               rollup: max
               position: 0
@@ -265,8 +273,12 @@ scheme:
           label: Default
 ```
 
-Optional sections at the same level as `data:`: `rules:` (inference) and
-`parse:` (`recognizers`, `normalize`). Each concept may also carry a
+Processing an empty string produces an error with `kind: required-category`,
+`ruleId: level-required` and `categoryId: level`. Aggregating `LOW` and `HIGH`
+produces `HIGH` because `rollup: max` takes the higher rank.
+
+Use the optional `rules:` section for rules such as inference and exclusion.
+`parse:` can supply `recognizers` and `normalize`. Each concept may also carry a
 `definition` and `guidance`. Separators belong to a format
 and to its fields, never to `parse:`. The schemes already in this repo are
 the best worked examples. `tlp` is a compact one to crib from.
