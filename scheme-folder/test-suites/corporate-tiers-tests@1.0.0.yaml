@@ -4,8 +4,8 @@ testSuite:
   version: 1.0.0
   name: Corporate tiers tests
   description: >-
-    The markings the website multi-scheme and platform demos open on, an alias
-    a reader types, and a rollup across a tier and a caveat.
+    These examples cover sensitivity tiers, an alternate spelling and a combined marking that
+    keeps a handling instruction.
   composition:
     scheme:
       id: corporate-tiers

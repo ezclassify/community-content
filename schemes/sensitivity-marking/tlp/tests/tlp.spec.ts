@@ -28,6 +28,7 @@ describe('TLP scheme document', () => {
 
   it('declares one single-pick level category holding the five TLP labels', () => {
     expect(tlp.categoryIds).toEqual(['tlp_level'])
+    expect(tlp.scheme.requirements).toEqual([{ id: 'tlp-level-required', all_of: ['tlp_level'] }])
     expect(tlp.category('tlp_level')?.single).toBe(true)
     expect(tlp.category('tlp_level')?.rollup).toBe('max')
     expect(tlp.defaultViewsIn('tlp_level')).toEqual([

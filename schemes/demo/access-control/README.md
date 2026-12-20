@@ -12,4 +12,4 @@ Viewer:  level Restricted, compartments Bravo, role analyst, trusted network
 Result:  granted
 ```
 
-The policy requires a level at or above the data's, every compartment the data carries, the analyst role, and a trusted network zone, which the check reads from its context argument.
+The viewer must have the analyst role, a level at least as high as the marking and every compartment it lists. The host supplies the network zone in `environment.networkZone`. Only `trusted` passes the network check.

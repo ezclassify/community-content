@@ -2,8 +2,8 @@ access:
   id: access-control-rules
   version: 1.0.0
   documentation: |-
-    Access rules for the website access control demo: level, compartments, a role claim and the
-    network zone the check reads from its context argument.
+    A viewer needs sufficient clearance, access to every listed compartment and the analyst
+    role. The request must come from a trusted network.
   rules:
     - id: level-check
       name: Level

@@ -1,26 +1,12 @@
-/**
- * Shared reader for the per-scheme document specs.
- *
- * Every per-scheme spec asks the same two kinds of question: does this document
- * satisfy the published JSON Schema, and does it declare the vocabulary its
- * README promises. Both are answered from the authored YAML with
- * `@ezclassify/validator`, the schema-only validator published from the
- * `contracts` repository. Nothing here loads a scheme, resolves a layer, or
- * evaluates a rule. That is engine work, the engine is proprietary, and this
- * repository is public content that may not depend on it.
- *
- * The practical consequence, and the reason this file exists: a community
- * contributor can clone this repo, run `npm install`, and check their scheme
- * with no license and no runtime.
- */
+/** Read authored YAML and validate it against the published scheme schema. */
 import * as path from 'path'
+import type { CategoryRequirementDoc, ParseConfigDoc } from '@ezclassify/types'
 import { parseDocument, validateFile } from '@ezclassify/validator'
 
 /** A category as authored under `scheme.data.categories`. */
 export interface AuthoredCategory {
   id: string
   label?: string
-  required?: boolean
   single?: boolean
   scopes?: string[]
   rollup?: string
@@ -41,7 +27,6 @@ export interface AuthoredConcept {
   definition?: string
   /** Where in the governing document this concept was read from. Provenance only. */
   citation?: string
-  aliases?: string[]
   categories?: string[]
   parents?: string[]
   rank?: number
@@ -63,9 +48,7 @@ export function defaultView(concept: AuthoredConcept): string | undefined {
 }
 
 /**
- * One named view of a concept. The string shorthand declares only `default`,
- * so any other view name is absent by construction, which is the loader's
- * behavior too: it does not materialize phantom view keys.
+ * A string declares only the default view.
  *
  * @param concept - The authored concept.
  * @param view - The view name to read.
@@ -73,18 +56,6 @@ export function defaultView(concept: AuthoredConcept): string | undefined {
 export function view(concept: AuthoredConcept, view: string): string | undefined {
   if (typeof concept.views === 'string') return view === 'default' ? concept.views : undefined
   return concept.views?.[view]
-}
-
-/**
- * Every named view of a concept, expanding the plain-string shorthand into the
- * single `default` view it stands for.
- *
- * @param concept - The authored concept.
- * @returns View name to view text, empty when the concept declares none.
- */
-export function views(concept: AuthoredConcept): Record<string, string> {
-  if (typeof concept.views === 'string') return { default: concept.views }
-  return concept.views ?? {}
 }
 
 /** A rule as authored under `scheme.rules`. */
@@ -100,6 +71,8 @@ export interface AuthoredScheme {
   id: string
   version: string
   name: string
+  requirements?: CategoryRequirementDoc[]
+  parse?: ParseConfigDoc
   data: {
     categories: AuthoredCategory[]
     concepts: AuthoredConcept[]
@@ -115,7 +88,6 @@ export interface AuthoredScheme {
       views: Array<{ id: string; format: string }>
     }>
   }
-  parse?: { separator?: string } & Record<string, unknown>
 }
 
 /**
@@ -172,9 +144,7 @@ export function schemeDocument(relativePath: string): SchemeDocument {
 }
 
 /**
- * The checks every published scheme document owes, registered as real `it`
- * blocks so a failure names the document and the invariant rather than one
- * opaque assertion.
+ * Register the shared schema, identity and reference checks for a scheme.
  *
  * @param document - The document under test.
  */

@@ -4,9 +4,8 @@ testSuite:
   version: 1.0.0
   name: LLM classify demo tests
   description: >-
-    The website LLM classify demo's sample document, deliberately under-marked,
-    audited with the demo guide and access policy, and the access check its
-    simulated agent runs.
+    The sample document has a MED banner and a HIGH section. The cases cover the document
+    audit and access decisions for the simulated reader.
   composition:
     scheme:
       id: llm-classify-demo-scheme

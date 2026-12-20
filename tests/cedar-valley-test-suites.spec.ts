@@ -1,12 +1,4 @@
-/**
- * The Cedar Valley teaching suites state the district's rules precisely.
- *
- * `npm run validate` proves every suite is well formed and composes only what
- * this folder holds; the CLI proves each case passes. This file pins what the
- * teaching suites must keep saying: each teaching stage tests its scheme, guide
- * and access policy, refusals name their reason, and access denials cover the
- * claims a user is missing rather than only the grants.
- */
+/** Check that each Cedar Valley stage exercises grants, refusals and their reasons. */
 import { describe, expect, it } from 'vitest'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
@@ -72,7 +64,7 @@ describe('Cedar Valley teaching suites', () => {
     }
   })
 
-  it('deny access for a missing school or content permission, not only grant it', () => {
+  it('deny access for a missing school or content permission', () => {
     for (const id of ['every-content-permission-required', 'unpermitted-school-refused']) {
       expect(checks('cedar-valley-access-tests', id)).toEqual([
         { path: ['result', 'granted'], matcher: 'equals', value: false },
@@ -105,21 +97,37 @@ describe('Cedar Valley teaching suites', () => {
     }
   })
 
+  it('identify the missing protection level on a blank marking at every stage', () => {
+    for (const stage of STAGES) {
+      const assertions = checks(`${stage}-tests`, 'unmarked-is-not-public')
+      expect(assertions).toContainEqual({
+        path: ['errors'],
+        matcher: 'contains',
+        value: {
+          kind: 'required-category',
+          ruleId: 'protection-level-required',
+          categoryId: 'level',
+        },
+      })
+      expect(assertions).toContainEqual({ path: ['errors', '1'], matcher: 'absent' })
+    }
+  })
+
   it('require the stated refusal reason instead of accepting any invalid outcome', () => {
     expect(checks('cedar-valley-tests', 'disjoint-schools-do-not-broaden-access')).toContainEqual({
       path: ['errors'],
       matcher: 'contains',
-      value: { constraintId: 'school-intersection-must-not-be-empty' },
+      value: { kind: 'rule', ruleId: 'school-intersection-must-not-be-empty' },
     })
-    for (const [id, constraintId] of [
+    for (const [id, ruleId] of [
       ['financial-information-has-confidential-floor', 'financial-information-is-confidential'],
       ['floor-refused-security-information-is-restricted', 'security-information-is-restricted'],
     ]) {
       const assertions = checks('cedar-valley-tests', id)
       expect(assertions).toContainEqual({
-        path: ['errors', '0', 'constraintId'],
+        path: ['errors', '0', 'ruleId'],
         matcher: 'equals',
-        value: constraintId,
+        value: ruleId,
       })
       expect(assertions).toContainEqual({ path: ['errors', '1'], matcher: 'absent' })
     }

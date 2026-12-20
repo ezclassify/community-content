@@ -4,6 +4,8 @@ A full fictional teaching example for Oakwood Middle School, Pinecrest Middle Sc
 
 **Source:** [`scheme-folder/schemes/cedar-valley@1.0.0.yaml`](../../../scheme-folder/schemes/cedar-valley@1.0.0.yaml)
 
+Choose a protection level for each file or paragraph before adding handling instructions, sensitive content, schools or recipients.
+
 ## Worked example
 
 ```text

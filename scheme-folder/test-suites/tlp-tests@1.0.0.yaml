@@ -89,7 +89,7 @@ testSuite:
         marking: 'TLP:RED TLP:GREEN'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { constraintId: exclusive-tlp } }
+        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-tlp } }
 
     - id: short-format-drops-the-prefix
       description: The short view is display-only; the level itself is unchanged.

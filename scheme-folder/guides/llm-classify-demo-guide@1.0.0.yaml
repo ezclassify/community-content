@@ -3,7 +3,8 @@ guide:
   version: 1.0.0
   name: LLM-classify Demo Guide
   documentation: |-
-    Notional guide for the website LLM classify demo.
+    This example guide assigns MED to operational data and HIGH/CTRL-A to training material
+    subject to restricted handling.
   description: Notional rules for the LLM-classify demo scheme.
   categories:
     - id: sensitive

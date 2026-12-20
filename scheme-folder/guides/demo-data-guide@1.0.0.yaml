@@ -3,7 +3,8 @@ guide:
   version: 1.0.0
   name: Data Handling Guide
   documentation: |-
-    Data handling guide for the website marking guide demo. Its rules are illustrative.
+    These examples cover network details, locations and personnel. An address paired with a
+    network name can reveal more about the network than either detail alone.
   description: >-
     Select the facts you can confirm. Select a relationship only when the text makes that link.
   categories:

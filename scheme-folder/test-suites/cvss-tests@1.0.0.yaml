@@ -57,10 +57,8 @@ testSuite:
 
     - id: partial-vector-keeps-the-metrics-it-carries
       description: >-
-        A vector missing a base metric still parses the metrics it does carry,
-        and does not invent the missing one. The eight base metrics are marked
-        `required`, so the missing Availability Impact makes the vector
-        invalid, and the error names the metric that is absent.
+        The Base group requires all eight metrics. This vector omits Availability,
+        so validation reports that gap and keeps the other seven metrics.
       operation: process
       input:
         marking: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H'
@@ -69,7 +67,7 @@ testSuite:
         - { path: [rendered], matcher: equals, value: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H' }
         - path: [errors]
           matcher: contains
-          value: { constraintId: '_required-category:availability' }
+          value: { kind: required-category, ruleId: base-metrics-required, categoryId: availability }
         - path: [assertions]
           matcher: contains
           value: { conceptId: C_H, categoryId: confidentiality }

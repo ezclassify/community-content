@@ -3,8 +3,8 @@ scheme:
   version: 1.0.0
   name: Corporate Generic Sensitivity Tiers
   documentation: |-
-    Fictional corporate sensitivity tiers with handling caveats. The website multi-scheme and
-    platform demos mark with it.
+    These fictional tiers illustrate how a company can set a document’s audience and specify
+    how recipients must handle it.
   description: >
     Four sensitivity tiers (Public, Internal, Confidential, Restricted) with optional handling
     caveats: DO NOT FORWARD, NEED TO KNOW, LEGAL HOLD, and CUSTOMER DATA.
@@ -15,17 +15,18 @@ scheme:
     Choose one sensitivity tier and add any applicable handling caveats. Combined markings use the
     highest sensitivity tier and retain all handling caveats. Follow your organization’s policy when
     deciding which marking applies.
+  requirements:
+    - id: tier-required
+      all_of: [tier]
   data:
     categories:
       - id: tier
         label: Sensitivity Tier
-        required: true
         single: true
         rollup: max
         position: 0
       - id: caveat
         label: Handling Caveat
-        required: false
         single: false
         rollup: union
         position: 1

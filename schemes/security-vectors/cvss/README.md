@@ -45,17 +45,13 @@ sub-metrics are encoded.
   worst value seen for each metric.
 - **Render format:** the canonical vector with the fixed `CVSS:3.1/` prefix.
 
-The `CVSS:3.1` version prefix is rebuilt from the render prefix on every output.
-On the parse side it is an unmatched token and is dropped, so a vector
-roundtrips cleanly rather than echoing the prefix twice.
+The vector format supplies the `CVSS:3.1/` prefix once, even when the input
+already includes it.
 
 ## Behavior
 
-What this scheme does is stated as data, in the test suite
-[`../../../scheme-folder/test-suites/cvss-tests@1.0.0.yaml`](../../../scheme-folder/test-suites/cvss-tests@1.0.0.yaml),
-and a maintainer checks it by running it against the engine.
-
-A few of the cases, in prose:
+The [behavior suite](../../../scheme-folder/test-suites/cvss-tests@1.0.0.yaml)
+checks these cases.
 
 - A complete base vector round-trips byte for byte.
 - A vector supplied out of order comes back in the order the specification

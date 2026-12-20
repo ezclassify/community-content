@@ -69,15 +69,14 @@ The scheme also carries the five qualitative severity ratings (None, Low,
 Medium, High, Critical) as their own category. A caller supplies the rating from an external CVSS
 score calculation; this scheme does not calculate scores or infer ratings from
 vector metrics. Vector-shaped formats leave the rating out, and the `severity`
-format renders it by itself.
+format renders it by itself. To validate a rating alone, set `scope` to
+`severity`. Omitting the scope checks the entire marking, including all eleven
+Base metrics.
 
 ## Behavior
 
-What this scheme does is stated as data, in the test suite
-[`../../../scheme-folder/test-suites/cvss-v4-tests@1.0.0.yaml`](../../../scheme-folder/test-suites/cvss-v4-tests@1.0.0.yaml),
-and a maintainer checks it by running it against the engine.
-
-A few of the cases, in prose:
+The [behavior suite](../../../scheme-folder/test-suites/cvss-v4-tests@1.0.0.yaml)
+checks these cases.
 
 - A complete Base vector round-trips byte for byte.
 - A vector supplied out of order comes back in the order the specification

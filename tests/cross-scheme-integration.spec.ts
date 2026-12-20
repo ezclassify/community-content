@@ -1,18 +1,7 @@
-/**
- * Cross-scheme document conformance.
- *
- * Every published scheme is held to the same document contract, discovered
- * from disk rather than listed, so a scheme added to `scheme-folder/schemes/`
- * is checked the moment it lands. This is the suite that catches a defect
- * nobody wrote a scheme-specific test for.
- *
- * This public content repository checks authored documents directly. Engine
- * evaluation belongs to the declarative behavioral suites, run by the
- * separately supplied EzClassify CLI.
- */
+/** Check every published scheme against the same document and reference rules. */
 import * as fs from 'fs'
 import * as path from 'path'
-import { SchemeDocument, itSatisfiesTheSchemeContract, views } from './helpers/scheme-document'
+import { SchemeDocument, itSatisfiesTheSchemeContract } from './helpers/scheme-document'
 
 const schemesDir = path.resolve(__dirname, '../scheme-folder/schemes')
 
@@ -36,8 +25,6 @@ function discoverSchemes(root: string): Array<{ id: string; version: string; fil
 
 const discovered = discoverSchemes(schemesDir)
 
-// The full 1.0 community catalog. Everything this repository carries is
-// published: there is no draft or held-back tier.
 const publishedSchemes = [
   'access-control@1.0.0',
   'acme-handling@1.0.0',
@@ -65,9 +52,6 @@ describe('cross-scheme document conformance', () => {
   describe.each(discovered)('scheme: $id', ({ id, file }) => {
     const document = new SchemeDocument(file)
 
-    // Schema validity, filename identity, default views, and the concept
-    // reference invariants are the shared document contract every per-scheme
-    // spec is held to. Asserted once, here too.
     itSatisfiesTheSchemeContract(document)
 
     it('declares the id its filename claims', () => {
@@ -98,28 +82,24 @@ describe('cross-scheme document conformance', () => {
       }
     })
 
-    // An alias or view that the scheme's own token separator would split is
-    // unreachable: by the time matching happens it is two tokens, and neither
-    // one is the alias. The check is cheap and catches an authoring slip that
-    // no schema rule can see.
-    it('writes no alias or view its own parse separator would split', () => {
-      const separator = document.scheme.parse?.separator
-      if (separator === undefined) return
-      const splits = new RegExp(separator)
-      const unreachable = document.concepts.flatMap((concept) => [
-        ...(concept.aliases ?? [])
-          .filter((alias) => splits.test(alias))
-          .map((alias) => `${concept.id} alias ${JSON.stringify(alias)}`),
-        ...Object.entries(views(concept))
-          .filter(([, value]) => splits.test(value))
-          .map(([name, value]) => `${concept.id} view ${name} ${JSON.stringify(value)}`),
-      ])
-      expect(unreachable).toEqual([])
-    })
-
     it('gives every concept a unique id', () => {
       const ids = document.concepts.map((concept) => concept.id)
       expect(ids).toEqual([...new Set(ids)])
+    })
+
+    it('gives rules and requirements distinct ids', () => {
+      const { requirements = [], rules = [] } = document.scheme
+      const ids = [...requirements, ...rules].map((entry) => entry.id)
+      expect(ids).toEqual([...new Set(ids)])
+    })
+
+    it('requires only categories that have concepts', () => {
+      for (const requirement of document.scheme.requirements ?? []) {
+        for (const category of requirement.all_of ?? requirement.any_of ?? []) {
+          expect(document.categoryIds).toContain(category)
+          expect(document.conceptsIn(category).length).toBeGreaterThan(0)
+        }
+      }
     })
 
     it('targets only concepts it declares from every rule', () => {

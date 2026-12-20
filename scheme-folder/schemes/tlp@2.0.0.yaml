@@ -8,12 +8,14 @@ scheme:
     TLP labels a report with how far its recipient may pass it on. It is a sharing convention rather than a classification system, and it is deliberately small: four labels, with AMBER+STRICT for organization-only sharing.
   guidance: >-
     Apply the label the producer of the material chose, and expect every later holder to honor it. Rank runs from TLP:CLEAR up to TLP:RED, so a rollup across several inputs lands on the most restrictive label present. Source: FIRST Traffic Light Protocol v2.0, https://www.first.org/tlp/.
+  requirements:
+    - id: tlp-level-required
+      all_of: [tlp_level]
   data:
     categories:
       - id: tlp_level
         label: TLP Level
         citation: 'FIRST Traffic Light Protocol v2.0, TLP Definitions, https://www.first.org/tlp/'
-        required: true
         single: true
         rollup: max
     concepts:

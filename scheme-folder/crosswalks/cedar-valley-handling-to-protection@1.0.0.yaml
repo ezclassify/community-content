@@ -3,10 +3,9 @@ crosswalk:
   version: 1.0.0
   name: Cedar Valley handling to protection
   documentation: |-
-    Fictional, district-owned decisions that move a Cedar Valley handling marking to the protection
-    profile, which has the four reader levels and no handling category. Levels carry. One handling
-    instruction goes to review, one is omitted, one forbids the translation, and COLLECT_AFTER_USE has
-    no decision, so it comes back unmapped. The crosswalks guide teaches this document.
+    The fictional district keeps the same reader level in both profiles. DO_NOT_FORWARD needs
+    review. REDACT_BEFORE_RELEASE drops out of the protection marking. KEEP_SEALED prevents
+    translation. The district has made no decision for COLLECT_AFTER_USE.
   description: >
     Move a marking from the profile that carries handling steps to the profile
     that only says who may read it.

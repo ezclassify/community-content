@@ -4,8 +4,8 @@ testSuite:
   version: 1.0.0
   name: Access control tests
   description: >-
-    The website access control demo's opening check and one denial for each
-    rule: level, compartments, the analyst role and the trusted network zone.
+    One reader meets all four requirements. Each denial isolates a single requirement by
+    changing the clearance, compartments, role or network zone.
   composition:
     scheme:
       id: access-control
@@ -28,7 +28,7 @@ testSuite:
       input:
         marking: Internal//Bravo
         userAttributes: { level: RESTRICTED, compartments: [BRAVO], role: analyst }
-        context: { networkZone: trusted }
+        environment: { networkZone: trusted }
       assertions:
         - { path: [result, granted], matcher: equals, value: true }
 
@@ -37,45 +37,53 @@ testSuite:
       input:
         marking: Restricted//Bravo
         userAttributes: { level: INTERNAL, compartments: [BRAVO], role: analyst }
-        context: { networkZone: trusted }
+        environment: { networkZone: trusted }
       assertions:
         - { path: [result, granted], matcher: equals, value: false }
         - path: [result, rules, '0']
           matcher: contains
-          value: { granted: false, name: Level }
+          value: { outcome: denied, name: Level }
+        - { path: [result, rules, '0', reason], matcher: exists }
+        - { path: [result, rules, '0', reason], matcher: notEquals, value: '' }
 
     - id: missing-compartment-is-denied
       operation: checkAccess
       input:
         marking: Internal//Alpha//Bravo
         userAttributes: { level: RESTRICTED, compartments: [BRAVO], role: analyst }
-        context: { networkZone: trusted }
+        environment: { networkZone: trusted }
       assertions:
         - { path: [result, granted], matcher: equals, value: false }
         - path: [result, rules, '1']
           matcher: contains
-          value: { granted: false, name: Compartments }
+          value: { outcome: denied, name: Compartments }
+        - { path: [result, rules, '1', reason], matcher: exists }
+        - { path: [result, rules, '1', reason], matcher: notEquals, value: '' }
 
     - id: other-role-is-denied
       operation: checkAccess
       input:
         marking: Internal//Bravo
         userAttributes: { level: RESTRICTED, compartments: [BRAVO], role: viewer }
-        context: { networkZone: trusted }
+        environment: { networkZone: trusted }
       assertions:
         - { path: [result, granted], matcher: equals, value: false }
         - path: [result, rules, '2']
           matcher: contains
-          value: { granted: false, name: Analyst role }
+          value: { outcome: denied, name: Analyst role }
+        - { path: [result, rules, '2', reason], matcher: exists }
+        - { path: [result, rules, '2', reason], matcher: notEquals, value: '' }
 
     - id: public-network-is-denied
       operation: checkAccess
       input:
         marking: Internal//Bravo
         userAttributes: { level: RESTRICTED, compartments: [BRAVO], role: analyst }
-        context: { networkZone: public }
+        environment: { networkZone: public }
       assertions:
         - { path: [result, granted], matcher: equals, value: false }
         - path: [result, rules, '3']
           matcher: contains
-          value: { granted: false, name: Trusted network }
+          value: { outcome: denied, name: Trusted network }
+        - { path: [result, rules, '3', reason], matcher: exists }
+        - { path: [result, rules, '3', reason], matcher: notEquals, value: '' }
