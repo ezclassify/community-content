@@ -3,7 +3,8 @@ scheme:
   version: 1.0.0
   name: Demo Marking Scheme
   documentation: |-
-    A generic two-category scheme for the website marking guide demo.
+    The example guides use levels A, B and C. A marking can also identify information about
+    network topology, location or both.
   description: A generic marking scheme for guide demonstration.
   data:
     categories:

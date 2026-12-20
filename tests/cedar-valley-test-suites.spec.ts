@@ -1,12 +1,4 @@
-/**
- * The Cedar Valley teaching suites state the district's rules precisely.
- *
- * `npm run validate` proves every suite is well formed and composes only what
- * this folder holds; the CLI proves each case passes. This file pins what the
- * teaching suites must keep saying: each teaching stage tests its scheme, guide
- * and access policy, refusals name their reason, and access denials cover the
- * claims a user is missing rather than only the grants.
- */
+/** Check that each Cedar Valley stage exercises grants, refusals and their reasons. */
 import { describe, expect, it } from 'vitest'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
@@ -72,7 +64,7 @@ describe('Cedar Valley teaching suites', () => {
     }
   })
 
-  it('deny access for a missing school or content permission, not only grant it', () => {
+  it('deny access for a missing school or content permission', () => {
     for (const id of ['every-content-permission-required', 'unpermitted-school-refused']) {
       expect(checks('cedar-valley-access-tests', id)).toEqual([
         { path: ['result', 'granted'], matcher: 'equals', value: false },

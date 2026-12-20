@@ -69,9 +69,6 @@ describe('CVSS v3.1 scheme document', () => {
     }
   })
 
-  // One exclusivity rule per metric. A metric that loses its rule silently
-  // starts accepting two values at once, which only an engine test would catch
-  // at evaluation time. Pin the count and the coverage here instead.
   it('gives every metric category its own exclusivity rule', () => {
     const exclusive = (cvss.scheme.rules ?? []).filter((rule) => rule.action === 'exclusive')
     expect(exclusive).toHaveLength(cvss.scheme.data.categories.length)

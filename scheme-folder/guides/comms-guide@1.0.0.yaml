@@ -3,7 +3,8 @@ guide:
   version: 1.0.0
   name: Communications Guide
   documentation: |-
-    Communications guide for the website marking guide demo. Its rules are illustrative.
+    In this example, a radio frequency and a call sign together can reveal how stations are
+    organized. The guide treats the combination separately from either item alone.
   description: Guide rules for communications and transmission data.
   categories:
     - id: comms

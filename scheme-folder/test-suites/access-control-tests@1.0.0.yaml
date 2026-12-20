@@ -4,8 +4,8 @@ testSuite:
   version: 1.0.0
   name: Access control tests
   description: >-
-    The website access control demo's opening check and one denial for each
-    rule: level, compartments, the analyst role and the trusted network zone.
+    One reader meets all four requirements. Each denial isolates a single requirement by
+    changing the clearance, compartments, role or network zone.
   composition:
     scheme:
       id: access-control

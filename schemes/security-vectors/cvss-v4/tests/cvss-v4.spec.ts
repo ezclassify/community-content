@@ -1,17 +1,4 @@
-/**
- * Document contract for the CVSS v4.0 scheme.
- *
- * Every assertion here is a question about the authored document: which
- * categories exist, which values belong to them, which metrics the
- * specification makes mandatory, where the Safety (S) value is allowed. None
- * of them needs an engine, so they are asked directly against the YAML,
- * alongside a schema check.
- *
- * What the scheme does when it evaluates a marking is a different question
- * with a different home: the test suite
- * `scheme-folder/test-suites/cvss-v4-tests@1.0.0.yaml`, which the EzClassify
- * CLI runs.
- */
+/** Check the CVSS v4.0 metric vocabulary, requirements and formats in the authored YAML. */
 import {
   schemeDocument,
   itSatisfiesTheSchemeContract,
@@ -63,10 +50,7 @@ describe('CVSS v4.0 scheme document', () => {
     ])
   })
 
-  // A CVSS vector string has no severity component: the qualitative rating is
-  // derived from the score, not carried in the vector. Putting the category in
-  // a vector-shaped format would emit a bare word such as `Critical` into the
-  // middle of a `CVSS:4.0/...` string.
+  // A rating belongs on the report. A bare word such as Critical would break a vector.
   it('keeps the qualitative severity rating out of the vector-shaped formats', () => {
     const vectors = vectorFormats()
     // Require actual vector formats and fields so the severity assertion
@@ -84,9 +68,6 @@ describe('CVSS v4.0 scheme document', () => {
     }
   })
 
-  // The rating still has to be renderable: an analyst who wants `Critical` on
-  // a report should not have to read it out of the document themselves. It
-  // gets a format of its own, carrying that one category and nothing else.
   it('renders the qualitative severity rating through a format of its own', () => {
     const severity = (cvssV4.scheme.render?.formats ?? []).find(
       (format) => format.id === 'severity',
@@ -124,12 +105,7 @@ describe('CVSS v4.0 scheme document', () => {
     )
   })
 
-  // Automatable is a quantifier trap. FIRST scores AU:N when the attacker
-  // cannot automate all four kill-chain steps, which means at least one step
-  // resists automation, not that none of them can be automated. The negation
-  // belongs on the verb, and a mirror-image pair of sentences is exactly how
-  // it slides onto the subject instead. Consumers copy these strings into
-  // their own UIs, so pin both sides of the pair.
+  // AU:N means at least one of the four steps resists automation. Other steps may be automated.
   it('states the Automatable pair without inverting the quantifier', () => {
     const automatable = cvssV4.conceptsIn('automatable').map((concept) => ({
       id: concept.id,
@@ -203,13 +179,8 @@ describe('CVSS v4.0 scheme document', () => {
     ])
   })
 
-  // The v3.1 sibling records an explained case correction for lowercase
-  // metric values. v4.0 parses lowercase either way, since the scheme is not
-  // case sensitive, but without this rule it silently accepts what the sibling
-  // reports. Two schemes for the same standard should not differ there.
   it('records a case correction for lowercase metric values', () => {
-    const normalize = (cvssV4.scheme.parse?.normalize ?? []) as Array<Record<string, unknown>>
-    const fixCase = normalize.find((rule) => rule.id === 'fix-case')
+    const fixCase = cvssV4.scheme.parse?.normalize?.find((rule) => rule.id === 'fix-case')
     expect(fixCase).toBeDefined()
     expect(fixCase?.correction).toBe('upper')
     const pattern = new RegExp(String(fixCase?.pattern))
@@ -217,9 +188,6 @@ describe('CVSS v4.0 scheme document', () => {
     expect(pattern.test('msi:s')).toBe(true)
   })
 
-  // Every metric in every group takes exactly one value in the FIRST v4.0
-  // specification. `single: true` is how the document says so; the engine's
-  // exclusivity errors are downstream of this declaration.
   it('declares every metric category as single-pick', () => {
     const repeatable = cvssV4.scheme.data.categories
       .filter((category) => category.single !== true)

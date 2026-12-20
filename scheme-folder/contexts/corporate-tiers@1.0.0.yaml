@@ -2,8 +2,7 @@ context:
   id: corporate-tiers
   version: 1.0.0
   description: >-
-    Fictional corporate sensitivity tiers with handling caveats, as the website multi-scheme and
-    platform demos use them.
+    A fictional company’s four sensitivity tiers and optional handling instructions.
   scheme:
     id: corporate-tiers
     version: 1.0.0

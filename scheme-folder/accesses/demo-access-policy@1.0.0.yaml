@@ -3,8 +3,8 @@ access:
   version: 1.0.0
   name: Demo Access (Illustrative)
   documentation: |-
-    Notional access policy for the website LLM classify demo: each category compared with one user
-    attribute.
+    In this example, the reader’s clearance must meet or exceed the marked level. The reader
+    must also belong to every control group named in the marking.
   description: Notional access rules pairing each scheme category with a user attribute. Illustrative only.
   target_scheme:
     id: llm-classify-demo-scheme

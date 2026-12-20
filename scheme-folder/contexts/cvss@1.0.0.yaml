@@ -2,8 +2,8 @@ context:
   id: cvss
   version: 1.0.0
   description: >-
-    CVSS 4.0 and CVSS 3.1 with the reviewed crosswalks between them, as the website CVSS and
-    platform demos use them.
+    CVSS 4.0 and CVSS 3.1 with a crosswalk in each direction. Some metrics need an analyst’s
+    review.
   scheme:
     id: cvss-v4
     version: 4.0.0

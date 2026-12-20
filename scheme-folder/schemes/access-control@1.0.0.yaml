@@ -3,7 +3,8 @@ scheme:
   version: 1.0.0
   name: Access Control
   documentation: |-
-    A generic scheme of levels and compartments for the website access control demo.
+    Each marking has one level and may name several compartments. A combined marking keeps the
+    highest level and every compartment.
   description: A generic access control scheme with levels and compartments
   requirements:
     - id: level-required

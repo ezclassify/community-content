@@ -36,20 +36,16 @@ the most open to the most restricted:
 
 ## Behavior
 
-What this scheme does is stated as data, in the test suite
-[`../../../scheme-folder/test-suites/tlp-tests@1.0.0.yaml`](../../../scheme-folder/test-suites/tlp-tests@1.0.0.yaml),
-and a maintainer checks it by running it against the engine.
-
-A few of the cases, in prose:
+The [behavior suite](../../../scheme-folder/test-suites/tlp-tests@1.0.0.yaml)
+checks these cases.
 
 - `TLP:RED` round-trips unchanged.
-- `tlp:amber+strict` normalizes to `TLP:AMBER+STRICT`. Parsing is case
-  insensitive and tolerates `/`, `,`, or whitespace separators, so analyst
-  shorthand like `tlp:red` resolves to the canonical `TLP:RED`.
+- `tlp:amber+strict` normalizes to `TLP:AMBER+STRICT`.
+- The alias `GREEN` resolves to `TLP:GREEN`.
 - `TLP:WHITE`, retired in v2.0, resolves to `TLP:CLEAR`.
 - `TLP:RED` renders as `RED` in the `short` format.
 - `TLP:GREEN` aggregated with `TLP:RED` rolls up to `TLP:RED`.
-- Two levels at once is refused: a document carries one TLP level.
+- A marking with two different levels fails validation.
 
 ## Further reading
 

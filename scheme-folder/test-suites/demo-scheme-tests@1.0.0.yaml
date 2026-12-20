@@ -4,8 +4,8 @@ testSuite:
   version: 1.0.0
   name: Marking guide demo tests
   description: >-
-    The website marking guide demo's sample paragraph scanned with both guides,
-    and the rules the page opens on, evaluated in each guide.
+    The communications and data handling guides scan the same paragraph. Separate cases show
+    how each guide marks the selected topics.
   composition:
     scheme:
       id: demo-scheme

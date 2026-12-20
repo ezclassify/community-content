@@ -4,9 +4,8 @@ testSuite:
   version: 1.0.0
   name: Acme handling to TLP crosswalk tests
   description: >-
-    Each fictional acme-handling tier through acme-handling-to-tlp, as the
-    website cross-scheme demo translates it. OPEN and COMMUNITY carry to a TLP
-    label; PARTNERS and INTERNAL go to review and produce no label on their own.
+    OPEN and COMMUNITY each translate to a TLP label. PARTNERS and INTERNAL need review before
+    the owner can choose a label.
   composition:
     scheme:
       id: acme-handling
