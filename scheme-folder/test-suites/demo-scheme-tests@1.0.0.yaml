@@ -24,58 +24,81 @@ testSuite:
         - { path: [valid], matcher: equals, value: true }
         - { path: [rendered], matcher: equals, value: LEVEL-C//CTRL-TOPO }
 
-    - id: sample-paragraph-finds-data-rules
-      description: The sample paragraph names an address, a facility, coordinates and an employee.
+    - id: sample-address
       operation: guideScan
       input:
         guideId: demo-data-guide
-        text: >-
-          The server at 10.42.0.1 on the Meridian network is in Building 7. Contact employee
-          John Smith for access. GPS coordinates are 38.9072° N, 77.0369° W. Station call sign
-          ALPHA-7 operates on 352.4 MHz.
+        text: The server uses 10.42.0.1. The station uses 352.4 MHz.
       assertions:
         - path: []
           matcher: contains
           value: { rule: { ruleId: ip-address } }
-        - path: []
-          matcher: contains
-          value: { rule: { ruleId: facility } }
+
+    - id: grid-reference
+      operation: guideScan
+      input:
+        guideId: demo-data-guide
+        text: The facility is at 18SUJ2337.
+      assertions:
         - path: []
           matcher: contains
           value: { rule: { ruleId: geo-coordinates } }
 
-    - id: sample-paragraph-finds-comms-rules
+    - id: manual-frequency
+      description: The author selects the frequency in the communications guide.
       operation: guideScan
       input:
         guideId: comms-guide
-        text: >-
-          The server at 10.42.0.1 on the Meridian network is in Building 7. Contact employee
-          John Smith for access. GPS coordinates are 38.9072° N, 77.0369° W. Station call sign
-          ALPHA-7 operates on 352.4 MHz.
+        text: The server uses 10.42.0.1. The station uses 352.4 MHz.
       assertions:
-        - path: []
-          matcher: contains
-          value: { rule: { ruleId: frequency } }
-        - path: []
-          matcher: contains
-          value: { rule: { ruleId: callsign } }
+        - { path: [], matcher: equals, value: [] }
 
-    - id: opening-data-rules
-      description: The address and the facility together trip the compound data rule.
+    - id: opening-selections
+      description: The server address and station frequency are independent facts.
+      operation: guideEvaluate
+      input:
+        selections:
+          - guideId: demo-data-guide
+            ruleIds: [ip-address]
+          - guideId: comms-guide
+            ruleIds: [frequency]
+      assertions:
+        - { path: [targets, '0', rendered], matcher: equals, value: LEVEL-B }
+
+    - id: facility-facts
       operation: guideEvaluate
       input:
         selections:
           - guideId: demo-data-guide
             ruleIds: [ip-address, facility]
       assertions:
+        - { path: [targets, '0', rendered], matcher: equals, value: LEVEL-B }
+
+    - id: facility-link
+      description: The address identifies a device at the facility.
+      operation: guideEvaluate
+      input:
+        selections:
+          - guideId: demo-data-guide
+            ruleIds: [ip-address, facility, ip-facility]
+      assertions:
         - { path: [targets, '0', rendered], matcher: equals, value: LEVEL-C//CTRL-LOC }
 
-    - id: opening-comms-rules
-      description: The frequency and the call sign together trip the compound comms rule.
+    - id: station-facts
       operation: guideEvaluate
       input:
         selections:
           - guideId: comms-guide
             ruleIds: [frequency, callsign]
+      assertions:
+        - { path: [targets, '0', rendered], matcher: equals, value: LEVEL-B }
+
+    - id: station-link
+      description: The station with this call sign uses the frequency.
+      operation: guideEvaluate
+      input:
+        selections:
+          - guideId: comms-guide
+            ruleIds: [frequency, callsign, frequency-callsign]
       assertions:
         - { path: [targets, '0', rendered], matcher: equals, value: LEVEL-C//CTRL-TOPO }

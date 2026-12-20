@@ -6,12 +6,15 @@ A generic two-category scheme, three levels and two controls, with the marking g
 
 ## Worked example
 
-```text
-Rules:   demo-data-guide ip-address, facility
-Marking: LEVEL-C//CTRL-LOC
+> The server uses 10.42.0.1. The station uses 352.4 MHz.
 
-Rules:   comms-guide frequency, callsign
-Marking: LEVEL-C//CTRL-TOPO
-```
+The data guide detects the IP address. Select the radio frequency in the communications guide.
+The address calls for `LEVEL-A` and the frequency calls for `LEVEL-B`, so the combined marking is
+`LEVEL-B`.
 
-Each pair of rules trips a compound rule in its guide. The rules are illustrative, not anyone's handling guidance.
+Select a relationship only when the text establishes it.
+
+| Facts | Marking for the facts alone | Additional selection | Marking with the relationship |
+| --- | --- | --- | --- |
+| Address and facility | `LEVEL-B` | `ip-facility` if the device is at that facility | `LEVEL-C//CTRL-LOC` |
+| Frequency and call sign | `LEVEL-B` | `frequency-callsign` if that station uses the frequency | `LEVEL-C//CTRL-TOPO` |
