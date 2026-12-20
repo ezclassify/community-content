@@ -77,6 +77,14 @@ testSuite:
             - valid
           matcher: equals
           value: false
+        - path: [errors]
+          matcher: contains
+          value:
+            kind: required-category
+            ruleId: protection-level-required
+            categoryId: level
+        - path: [errors, '1']
+          matcher: absent
     - id: handling-instructions-preserved
       input:
         marking: CONFIDENTIAL//DO NOT FORWARD/REDACT BEFORE RELEASE

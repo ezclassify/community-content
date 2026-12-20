@@ -8,89 +8,91 @@ scheme:
     CVSS v4.0 describes a vulnerability through four metric groups: Base, Threat, Environmental, and Supplemental. Only Base, Threat, and Environmental contribute to the score. The Base group holds the properties that do not change with time or deployment, scored against the reasonable worst case across environments.
   guidance: >-
     The vector string is the transport form of an assessment: one value per metric, in a fixed order, short enough to paste into a ticket and machine readable on the other end. Source: FIRST CVSS v4.0 Specification Document, https://www.first.org/cvss/v4.0/specification-document.
+  requirements:
+    - id: base-metrics-required
+      all_of:
+        - attack_vector
+        - attack_complexity
+        - attack_requirements
+        - privileges_required
+        - user_interaction
+        - vc_impact
+        - vi_impact
+        - va_impact
+        - sc_impact
+        - si_impact
+        - sa_impact
   data:
     categories:
       - id: attack_vector
         label: Attack Vector (AV)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.1 (Attack Vector), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 0
       - id: attack_complexity
         label: Attack Complexity (AC)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.1 (Attack Complexity), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 1
       - id: attack_requirements
         label: Attack Requirements (AT)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.1 (Attack Requirements), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 2
       - id: privileges_required
         label: Privileges Required (PR)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.1 (Privileges Required), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 3
       - id: user_interaction
         label: User Interaction (UI)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.1 (User Interaction), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 4
       - id: vc_impact
         label: Vulnerable System Confidentiality (VC)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.2 (Vulnerable System Impact), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 5
       - id: vi_impact
         label: Vulnerable System Integrity (VI)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.2 (Vulnerable System Impact), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 6
       - id: va_impact
         label: Vulnerable System Availability (VA)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.2 (Vulnerable System Impact), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 7
       - id: sc_impact
         label: Subsequent System Confidentiality (SC)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.2 (Subsequent System Impact), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 8
       - id: si_impact
         label: Subsequent System Integrity (SI)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.2 (Subsequent System Impact), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 9
       - id: sa_impact
         label: Subsequent System Availability (SA)
         citation: FIRST CVSS v4.0 Specification Document, Section 2.2 (Subsequent System Impact), https://www.first.org/cvss/v4.0/specification-document
-        required: true
         single: true
         rollup: max
         position: 10
       - id: exploit_maturity
         label: Exploit Maturity (E)
         citation: FIRST CVSS v4.0 Specification Document, Section 3 (Threat Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 11
@@ -98,147 +100,126 @@ scheme:
         scopes: [ severity ]
         label: Severity
         citation: FIRST CVSS v4.0 Specification Document, Section 6 (Qualitative Severity Rating Scale), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 12
       - id: safety
         label: Safety (S)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 20
       - id: automatable
         label: Automatable (AU)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 21
       - id: recovery
         label: Recovery (R)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 22
       - id: value_density
         label: Value Density (V)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 23
       - id: response_effort
         label: Vulnerability Response Effort (RE)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 24
       - id: provider_urgency
         label: Provider Urgency (U)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 25
       - id: confidentiality_requirement
         label: Confidentiality Requirement (CR)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.1 (Security Requirements), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 13
       - id: integrity_requirement
         label: Integrity Requirement (IR)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.1 (Security Requirements), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 14
       - id: availability_requirement
         label: Availability Requirement (AR)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.1 (Security Requirements), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 15
       - id: modified_attack_vector
         label: Modified Attack Vector (MAV)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 16
       - id: modified_attack_complexity
         label: Modified Attack Complexity (MAC)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 17
       - id: modified_attack_requirements
         label: Modified Attack Requirements (MAT)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 18
       - id: modified_privileges_required
         label: Modified Privileges Required (MPR)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 19
       - id: modified_user_interaction
         label: Modified User Interaction (MUI)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 26
       - id: modified_vc_impact
         label: Modified Vulnerable System Confidentiality (MVC)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 27
       - id: modified_vi_impact
         label: Modified Vulnerable System Integrity (MVI)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 28
       - id: modified_va_impact
         label: Modified Vulnerable System Availability (MVA)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 29
       - id: modified_sc_impact
         label: Modified Subsequent System Confidentiality (MSC)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 30
       - id: modified_si_impact
         label: Modified Subsequent System Integrity (MSI)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 31
       - id: modified_sa_impact
         label: Modified Subsequent System Availability (MSA)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
-        required: false
         single: true
         rollup: max
         position: 32

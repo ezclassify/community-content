@@ -4,6 +4,8 @@ The pet adoption scheme and its intake guide `pet-adoption-intake` that the deve
 
 **Source:** [`scheme-folder/schemes/pet-adoption@1.0.0.yaml`](../../../scheme-folder/schemes/pet-adoption@1.0.0.yaml)
 
+Choose the household fit first, then add the animals. Every listing needs exactly one household fit and at least one animal.
+
 ## Worked example
 
 ```text

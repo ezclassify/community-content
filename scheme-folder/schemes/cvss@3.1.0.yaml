@@ -6,103 +6,100 @@ scheme:
     Common Vulnerability Scoring System (CVSS) v3.1 Base, Temporal, and Environmental Metrics as defined by FIRST.org. Encodes the full CVSS vector string including optional Temporal and Environmental metric groups.
   guidance: >-
     The vector string is the transport form of an assessment: one value per metric, in a fixed order, short enough to paste into a ticket and machine readable on the other end. Source: FIRST CVSS v3.1 Specification Document, https://www.first.org/cvss/v3.1/specification-document.
+  requirements:
+    - id: base-metrics-required
+      all_of:
+        - attack_vector
+        - attack_complexity
+        - privileges_required
+        - user_interaction
+        - scope
+        - confidentiality
+        - integrity
+        - availability
   data:
     categories:
       - id: attack_vector
         label: Attack Vector (AV)
         citation: FIRST CVSS v3.1 Specification Document, Section 2.1.1, https://www.first.org/cvss/v3.1/specification-document
-        required: true
         single: true
         rollup: max
         position: 0
       - id: attack_complexity
         label: Attack Complexity (AC)
         citation: FIRST CVSS v3.1 Specification Document, Section 2.1.2, https://www.first.org/cvss/v3.1/specification-document
-        required: true
         single: true
         rollup: max
         position: 1
       - id: privileges_required
         label: Privileges Required (PR)
         citation: FIRST CVSS v3.1 Specification Document, Section 2.1.3, https://www.first.org/cvss/v3.1/specification-document
-        required: true
         single: true
         rollup: max
         position: 2
       - id: user_interaction
         label: User Interaction (UI)
         citation: FIRST CVSS v3.1 Specification Document, Section 2.1.4, https://www.first.org/cvss/v3.1/specification-document
-        required: true
         single: true
         rollup: max
         position: 3
       - id: scope
         label: Scope (S)
         citation: FIRST CVSS v3.1 Specification Document, Section 2.2, https://www.first.org/cvss/v3.1/specification-document
-        required: true
         single: true
         rollup: max
         position: 4
       - id: confidentiality
         label: Confidentiality Impact (C)
         citation: FIRST CVSS v3.1 Specification Document, Section 2.3.1, https://www.first.org/cvss/v3.1/specification-document
-        required: true
         single: true
         rollup: max
         position: 5
       - id: integrity
         label: Integrity Impact (I)
         citation: FIRST CVSS v3.1 Specification Document, Section 2.3.2, https://www.first.org/cvss/v3.1/specification-document
-        required: true
         single: true
         rollup: max
         position: 6
       - id: availability
         label: Availability Impact (A)
         citation: FIRST CVSS v3.1 Specification Document, Section 2.3.3, https://www.first.org/cvss/v3.1/specification-document
-        required: true
         single: true
         rollup: max
         position: 7
       - id: exploit_code_maturity
         label: Exploit Code Maturity (E)
         citation: FIRST CVSS v3.1 Specification Document, Section 3.1, https://www.first.org/cvss/v3.1/specification-document
-        required: false
         single: true
         rollup: max
         position: 8
       - id: remediation_level
         label: Remediation Level (RL)
         citation: FIRST CVSS v3.1 Specification Document, Section 3.2, https://www.first.org/cvss/v3.1/specification-document
-        required: false
         single: true
         rollup: max
         position: 9
       - id: report_confidence
         label: Report Confidence (RC)
         citation: FIRST CVSS v3.1 Specification Document, Section 3.3, https://www.first.org/cvss/v3.1/specification-document
-        required: false
         single: true
         rollup: max
         position: 10
       - id: confidentiality_requirement
         label: Confidentiality Requirement (CR)
         citation: FIRST CVSS v3.1 Specification Document, Section 4.1, https://www.first.org/cvss/v3.1/specification-document
-        required: false
         single: true
         rollup: max
         position: 11
       - id: integrity_requirement
         label: Integrity Requirement (IR)
         citation: FIRST CVSS v3.1 Specification Document, Section 4.2, https://www.first.org/cvss/v3.1/specification-document
-        required: false
         single: true
         rollup: max
         position: 12
       - id: availability_requirement
         label: Availability Requirement (AR)
         citation: FIRST CVSS v3.1 Specification Document, Section 4.3, https://www.first.org/cvss/v3.1/specification-document
-        required: false
         single: true
         rollup: max
         position: 13

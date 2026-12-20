@@ -14,13 +14,13 @@
  * with no license and no runtime.
  */
 import * as path from 'path'
+import type { CategoryRequirementDoc } from '@ezclassify/types'
 import { parseDocument, validateFile } from '@ezclassify/validator'
 
 /** A category as authored under `scheme.data.categories`. */
 export interface AuthoredCategory {
   id: string
   label?: string
-  required?: boolean
   single?: boolean
   scopes?: string[]
   rollup?: string
@@ -100,6 +100,7 @@ export interface AuthoredScheme {
   id: string
   version: string
   name: string
+  requirements?: CategoryRequirementDoc[]
   data: {
     categories: AuthoredCategory[]
     concepts: AuthoredConcept[]

@@ -4,6 +4,8 @@ A medium fictional teaching example that adds four human handling instructions t
 
 **Source:** [`scheme-folder/schemes/cedar-valley-handling@1.0.0.yaml`](../../../scheme-folder/schemes/cedar-valley-handling@1.0.0.yaml)
 
+Choose one protection level, then add any handling instructions that apply.
+
 ## Worked example
 
 ```text

@@ -77,6 +77,46 @@ testSuite:
             - valid
           matcher: equals
           value: false
+        - path: [errors]
+          matcher: contains
+          value:
+            kind: required-category
+            ruleId: protection-level-required
+            categoryId: level
+        - path: [errors, '1']
+          matcher: absent
+    - id: choose-protection-before-details
+      name: A blank marking offers only the four protection levels
+      operation: suggest
+      input:
+        marking: ''
+      assertions:
+        - { path: [suggestions], matcher: contains, value: { categoryId: level, conceptId: PUBLIC } }
+        - { path: [suggestions], matcher: contains, value: { categoryId: level, conceptId: INTERNAL } }
+        - { path: [suggestions], matcher: contains, value: { categoryId: level, conceptId: CONFIDENTIAL } }
+        - { path: [suggestions], matcher: contains, value: { categoryId: level, conceptId: RESTRICTED } }
+        - { path: [suggestions, '4'], matcher: absent }
+    - id: search-waits-for-protection
+      name: Searching for financial information still requires a protection level
+      operation: suggest
+      input:
+        marking: ''
+      options:
+        filter: financial
+        includeGated: true
+      assertions:
+        - { path: [suggestions], matcher: equals, value: [] }
+    - id: confidential-offers-financial-information
+      name: Financial information is available after choosing CONFIDENTIAL
+      operation: suggest
+      input:
+        marking: CONFIDENTIAL
+      options:
+        filter: financial
+      assertions:
+        - path: [suggestions]
+          matcher: contains
+          value: { categoryId: sensitive_content, conceptId: FINANCIAL_INFORMATION }
     - id: financial-information-has-confidential-floor
       input:
         marking: INTERNAL//FINANCIAL INFORMATION
@@ -94,7 +134,7 @@ testSuite:
         - path:
             - errors
             - '0'
-            - constraintId
+            - ruleId
           matcher: equals
           value: financial-information-is-confidential
         - path:
@@ -153,7 +193,8 @@ testSuite:
             - errors
           matcher: contains
           value:
-            constraintId: school-intersection-must-not-be-empty
+            kind: rule
+            ruleId: school-intersection-must-not-be-empty
     - id: compact-p
       operation: process
       input:
@@ -459,7 +500,7 @@ testSuite:
         - path:
             - errors
             - '0'
-            - constraintId
+            - ruleId
           matcher: equals
           value: security-information-is-restricted
         - path:

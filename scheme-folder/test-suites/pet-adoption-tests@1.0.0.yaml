@@ -14,6 +14,46 @@ testSuite:
       - id: pet-adoption-intake
         version: 1.0.0
   cases:
+    - id: household-before-animals
+      description: A new listing starts with household fit, even when asking only about animals.
+      operation: suggestForCategories
+      input:
+        assertions: []
+        categoryIds: [animal]
+      assertions:
+        - { path: [animal, suggestions], matcher: equals, value: [] }
+
+    - id: animal-entered-first
+      description: A typed animal stays on the listing while the household fit is missing.
+      operation: process
+      input:
+        marking: DOG
+      assertions:
+        - { path: [valid], matcher: equals, value: false }
+        - path: [assertions]
+          matcher: contains
+          value: { categoryId: animal, conceptId: DOG }
+        - path: [errors]
+          matcher: contains
+          value: { kind: required-category, ruleId: exactly-one-household-fit, categoryId: household }
+        - { path: [errors, '1'], matcher: absent }
+
+    - id: household-needs-an-animal
+      description: A household without an animal still offers animal choices.
+      operation: process
+      input:
+        marking: ANY HOME
+      options:
+        suggestFor: [animal]
+      assertions:
+        - { path: [valid], matcher: equals, value: false }
+        - path: [errors]
+          matcher: contains
+          value: { kind: required-category, ruleId: animal-required, categoryId: animal }
+        - path: [suggestionsFor, animal, suggestions]
+          matcher: contains
+          value: { categoryId: animal, conceptId: DOG }
+
     - id: puppy-implies-dog
       description: A puppy listing is also a dog listing.
       operation: process
@@ -40,7 +80,7 @@ testSuite:
       assertions:
         - path: []
           matcher: contains
-          value: { rule: { id: note-mentions-dog } }
+          value: { rule: { ruleId: note-mentions-dog } }
         - path: []
           matcher: contains
-          value: { rule: { id: large-animal-signal } }
+          value: { rule: { ruleId: large-animal-signal } }

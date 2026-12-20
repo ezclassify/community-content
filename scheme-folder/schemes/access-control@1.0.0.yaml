@@ -5,7 +5,21 @@ scheme:
   documentation: |-
     A generic scheme of levels and compartments for the website access control demo.
   description: A generic access control scheme with levels and compartments
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
+    categories:
+      - id: level
+        label: Level
+        single: true
+        rollup: max
+        position: 0
+      - id: compartment
+        label: Compartment
+        single: false
+        rollup: union
+        position: 1
     concepts:
       - id: PUBLIC
         name: Public
@@ -60,19 +74,6 @@ scheme:
         categories:
           - compartment
         position: 2
-    categories:
-      - id: level
-        label: Level
-        required: true
-        single: true
-        rollup: max
-        position: 0
-      - id: compartment
-        label: Compartment
-        required: false
-        single: false
-        rollup: union
-        position: 1
   render:
     default: default
     formats:

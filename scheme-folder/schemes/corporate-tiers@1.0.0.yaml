@@ -15,17 +15,18 @@ scheme:
     Choose one sensitivity tier and add any applicable handling caveats. Combined markings use the
     highest sensitivity tier and retain all handling caveats. Follow your organization’s policy when
     deciding which marking applies.
+  requirements:
+    - id: tier-required
+      all_of: [tier]
   data:
     categories:
       - id: tier
         label: Sensitivity Tier
-        required: true
         single: true
         rollup: max
         position: 0
       - id: caveat
         label: Handling Caveat
-        required: false
         single: false
         rollup: union
         position: 1

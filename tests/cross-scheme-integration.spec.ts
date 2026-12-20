@@ -122,6 +122,21 @@ describe('cross-scheme document conformance', () => {
       expect(ids).toEqual([...new Set(ids)])
     })
 
+    it('gives rules and requirements distinct ids', () => {
+      const { requirements = [], rules = [] } = document.scheme
+      const ids = [...requirements, ...rules].map((entry) => entry.id)
+      expect(ids).toEqual([...new Set(ids)])
+    })
+
+    it('requires only categories that have concepts', () => {
+      for (const requirement of document.scheme.requirements ?? []) {
+        for (const category of requirement.all_of ?? requirement.any_of ?? []) {
+          expect(document.categoryIds).toContain(category)
+          expect(document.conceptsIn(category).length).toBeGreaterThan(0)
+        }
+      }
+    })
+
     it('targets only concepts it declares from every rule', () => {
       const declared = new Set(document.concepts.map((concept) => concept.id))
       const broken = (document.scheme.rules ?? []).flatMap((rule) =>

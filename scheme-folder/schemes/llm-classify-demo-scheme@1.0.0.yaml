@@ -6,17 +6,18 @@ scheme:
     Compact two-category scheme for the website LLM classify demo. A marked section covers
     everything up to the next marked section.
   description: Two categories (level / controls) for the LLM-classify demo.
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
-        required: true
         single: true
         rollup: max
         position: 0
       - id: controls
         label: Controls
-        required: false
         single: false
         rollup: union
         position: 1

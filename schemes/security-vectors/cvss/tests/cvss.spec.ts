@@ -22,19 +22,23 @@ describe('CVSS v3.1 scheme document', () => {
     expect(cvss.scheme.name).toBe('CVSS v3.1')
   })
 
+  const baseMetrics = [
+    'attack_vector',
+    'attack_complexity',
+    'privileges_required',
+    'user_interaction',
+    'scope',
+    'confidentiality',
+    'integrity',
+    'availability',
+  ]
+
   it('declares the Base metric categories', () => {
-    expect(cvss.categoryIds).toEqual(
-      expect.arrayContaining([
-        'attack_vector',
-        'attack_complexity',
-        'privileges_required',
-        'user_interaction',
-        'scope',
-        'confidentiality',
-        'integrity',
-        'availability',
-      ]),
-    )
+    expect(cvss.categoryIds).toEqual(expect.arrayContaining(baseMetrics))
+  })
+
+  it('requires every Base metric and no other', () => {
+    expect(cvss.scheme.requirements).toEqual([{ id: 'base-metrics-required', all_of: baseMetrics }])
   })
 
   it('declares the Temporal and Environmental categories', () => {

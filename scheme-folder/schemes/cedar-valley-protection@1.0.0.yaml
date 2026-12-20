@@ -12,11 +12,15 @@ scheme:
   scopes:
     - id: marking
       label: File marking
+  requirements:
+    - id: protection-level-required
+      all_of: [level]
+      establishes: marking
+      message: Choose a protection level.
   data:
     categories:
       - id: level
         label: Protection
-        required: true
         single: true
         rollup: max
         position: 0
@@ -93,12 +97,6 @@ scheme:
           text: '#ffffff'
         rank: top
   rules:
-    - id: protection-level-required
-      name: Protection Level Required
-      action: cardinality
-      category: level
-      min: 1
-      message: Choose a protection level.
     - id: one-protection-level
       name: One Protection Level
       action: exclusive

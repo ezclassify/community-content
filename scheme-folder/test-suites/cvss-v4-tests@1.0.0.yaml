@@ -68,7 +68,7 @@ testSuite:
         - { path: [valid], matcher: equals, value: false }
         - path: [errors]
           matcher: contains
-          value: { constraintId: '_required-category:sa_impact' }
+          value: { kind: required-category, ruleId: base-metrics-required, categoryId: sa_impact }
         - path: [assertions]
           matcher: contains
           value: { conceptId: VC_H, categoryId: vc_impact }
@@ -103,13 +103,13 @@ testSuite:
 
     - id: critical-rating-round-trip
       description: >-
-        A qualitative rating is a separate surface from the vector it
-        summarizes. Reading the rating does not require the Base metric values
-        its output never writes.
+        The severity scope lets a reviewer check the rating on its own.
+        Only the vector needs the Base metric values.
       operation: process
       input:
         marking: Critical
       options:
+        scope: severity
         inputFormat: severity
         outputFormat: severity
       assertions:
@@ -124,6 +124,7 @@ testSuite:
       input:
         marking: High
       options:
+        scope: severity
         inputFormat: severity
         outputFormat: severity
       assertions:
@@ -135,6 +136,7 @@ testSuite:
       input:
         marking: Medium
       options:
+        scope: severity
         inputFormat: severity
         outputFormat: severity
       assertions:
@@ -146,6 +148,7 @@ testSuite:
       input:
         marking: Low
       options:
+        scope: severity
         inputFormat: severity
         outputFormat: severity
       assertions:
@@ -157,11 +160,29 @@ testSuite:
       input:
         marking: None
       options:
+        scope: severity
         inputFormat: severity
         outputFormat: severity
       assertions:
         - { path: [valid], matcher: equals, value: true }
         - { path: [rendered], matcher: equals, value: None }
+
+    - id: rating-without-a-scope
+      description: Without a scope, even a recognized rating needs the Base metrics.
+      operation: process
+      input:
+        marking: Critical
+      options:
+        inputFormat: severity
+        outputFormat: severity
+      assertions:
+        - { path: [valid], matcher: equals, value: false }
+        - path: [assertions]
+          matcher: contains
+          value: { conceptId: SEV_CRITICAL, categoryId: severity }
+        - path: [errors]
+          matcher: contains
+          value: { kind: required-category, ruleId: base-metrics-required, categoryId: attack_vector }
 
     - id: rating-does-not-complete-a-vector
       description: Vector validation still requires all Base metrics.
@@ -172,7 +193,7 @@ testSuite:
         - { path: [valid], matcher: equals, value: false }
         - path: [errors]
           matcher: contains
-          value: { constraintId: '_required-category:attack_requirements' }
+          value: { kind: required-category, ruleId: base-metrics-required, categoryId: attack_requirements }
 
     - id: worst-value-wins-per-metric
       description: >-
@@ -324,7 +345,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/E:A'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { constraintId: exclusive-exploit-maturity } }
+        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-exploit-maturity } }
 
     - id: not-defined-conflicts-with-evaluated-s
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -333,7 +354,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/S:X/S:N'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { constraintId: exclusive-safety } }
+        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-safety } }
 
     - id: not-defined-conflicts-with-evaluated-au
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -342,7 +363,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/AU:X/AU:N'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { constraintId: exclusive-automatable } }
+        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-automatable } }
 
     - id: not-defined-conflicts-with-evaluated-r
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -351,7 +372,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/R:X/R:A'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { constraintId: exclusive-recovery } }
+        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-recovery } }
 
     - id: not-defined-conflicts-with-evaluated-v
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -360,7 +381,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/V:X/V:D'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { constraintId: exclusive-value-density } }
+        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-value-density } }
 
     - id: not-defined-conflicts-with-evaluated-re
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -369,7 +390,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/RE:X/RE:L'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { constraintId: exclusive-response-effort } }
+        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-response-effort } }
 
     - id: not-defined-conflicts-with-evaluated-u
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -378,4 +399,4 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/U:X/U:Clear'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { constraintId: exclusive-provider-urgency } }
+        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-provider-urgency } }

@@ -39,44 +39,27 @@ describe('CVSS v4.0 scheme document', () => {
     expect(cvssV4.scheme.name).toBe('CVSS v4.0')
   })
 
+  const baseMetrics = [
+    'attack_vector',
+    'attack_complexity',
+    'attack_requirements',
+    'privileges_required',
+    'user_interaction',
+    'vc_impact',
+    'vi_impact',
+    'va_impact',
+    'sc_impact',
+    'si_impact',
+    'sa_impact',
+  ]
+
   it('declares the Base metric categories', () => {
-    expect(cvssV4.categoryIds).toEqual(
-      expect.arrayContaining([
-        'attack_vector',
-        'attack_complexity',
-        'attack_requirements',
-        'privileges_required',
-        'user_interaction',
-        'vc_impact',
-        'vi_impact',
-        'va_impact',
-        'sc_impact',
-        'si_impact',
-        'sa_impact',
-      ]),
-    )
+    expect(cvssV4.categoryIds).toEqual(expect.arrayContaining(baseMetrics))
   })
 
-  // FIRST requires all eleven Base metrics in a v4.0 vector; there is no
-  // partial Base score. Everything outside the Base group is optional, so a
-  // vector that carries no Threat, Environmental, or Supplemental metric is a
-  // complete CVSS-B assessment.
   it('requires every Base metric and no other', () => {
-    const required = cvssV4.scheme.data.categories
-      .filter((category) => category.required === true)
-      .map((category) => category.id)
-    expect(required).toEqual([
-      'attack_vector',
-      'attack_complexity',
-      'attack_requirements',
-      'privileges_required',
-      'user_interaction',
-      'vc_impact',
-      'vi_impact',
-      'va_impact',
-      'sc_impact',
-      'si_impact',
-      'sa_impact',
+    expect(cvssV4.scheme.requirements).toEqual([
+      { id: 'base-metrics-required', all_of: baseMetrics },
     ])
   })
 

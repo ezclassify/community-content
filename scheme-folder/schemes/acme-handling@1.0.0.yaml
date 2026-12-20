@@ -6,11 +6,13 @@ scheme:
     Fictional corporate handling vocabulary. The website cross-scheme demo translates it to TLP 2.0
     through acme-handling-to-tlp.
   description: Fictional source vocabulary for the cross-scheme Context demo.
+  requirements:
+    - id: handling-required
+      all_of: [handling]
   data:
     categories:
       - id: handling
         label: Corporate handling
-        required: true
         single: true
         rollup: max
     concepts:

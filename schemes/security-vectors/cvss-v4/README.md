@@ -69,7 +69,9 @@ The scheme also carries the five qualitative severity ratings (None, Low,
 Medium, High, Critical) as their own category. A caller supplies the rating from an external CVSS
 score calculation; this scheme does not calculate scores or infer ratings from
 vector metrics. Vector-shaped formats leave the rating out, and the `severity`
-format renders it by itself.
+format renders it by itself. To validate a rating alone, set `scope` to
+`severity`. Omitting the scope checks the entire marking, including all eleven
+Base metrics.
 
 ## Behavior
 

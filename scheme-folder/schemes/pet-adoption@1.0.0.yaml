@@ -7,16 +7,21 @@ scheme:
     it covers and the kind of household they need; rules keep the tags
     honest, and rollup turns a foster home's listings into one
     household-compatibility banner.
+  requirements:
+    - id: exactly-one-household-fit
+      all_of: [household]
+      establishes: marking
+      message: Every listing needs exactly one household-fit tier.
+    - id: animal-required
+      all_of: [animal]
   data:
     categories:
       - id: animal
         label: Animal
-        required: true
         rollup: union
         position: 0
       - id: household
         label: Household Fit
-        required: true
         single: true
         rollup: max
         position: 1
@@ -83,12 +88,6 @@ scheme:
       message: >-
         A listing covers one foster home, and this shelter does not mix
         dogs and cats in the same home.
-    - id: exactly-one-household-fit
-      action: cardinality
-      category: household
-      min: 1
-      max: 1
-      message: Every listing needs exactly one household-fit tier.
   render:
     default: default
     formats:

@@ -25,7 +25,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: public
+              ruleId: public
     - id: find-internal
       operation: guideScan
       input:
@@ -37,7 +37,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: internal
+              ruleId: internal
     - id: find-confidential
       operation: guideScan
       input:
@@ -49,7 +49,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: confidential
+              ruleId: confidential
     - id: find-restricted
       operation: guideScan
       input:
@@ -61,7 +61,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: restricted
+              ruleId: restricted
     - id: find-do-not-forward
       operation: guideScan
       input:
@@ -73,7 +73,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: do-not-forward
+              ruleId: do-not-forward
     - id: find-redact-before-release
       operation: guideScan
       input:
@@ -85,7 +85,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: redact-before-release
+              ruleId: redact-before-release
     - id: find-keep-sealed
       operation: guideScan
       input:
@@ -97,7 +97,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: keep-sealed
+              ruleId: keep-sealed
     - id: find-collect-after-use
       operation: guideScan
       input:
@@ -109,7 +109,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: collect-after-use
+              ruleId: collect-after-use
     - id: find-student-information
       operation: guideScan
       input:
@@ -121,7 +121,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: student-information
+              ruleId: student-information
     - id: find-employee-information
       operation: guideScan
       input:
@@ -133,7 +133,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: employee-information
+              ruleId: employee-information
     - id: find-financial-information
       operation: guideScan
       input:
@@ -145,7 +145,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: financial-information
+              ruleId: financial-information
     - id: find-secure-assessments
       operation: guideScan
       input:
@@ -157,7 +157,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: secure-assessments
+              ruleId: secure-assessments
     - id: find-security-information
       operation: guideScan
       input:
@@ -169,7 +169,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: security-information
+              ruleId: security-information
     - id: find-all-schools
       operation: guideScan
       input:
@@ -181,7 +181,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: all-schools
+              ruleId: all-schools
     - id: find-oakwood
       operation: guideScan
       input:
@@ -193,7 +193,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: oakwood
+              ruleId: oakwood
     - id: find-pinecrest
       operation: guideScan
       input:
@@ -205,7 +205,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: pinecrest
+              ruleId: pinecrest
     - id: find-riverside
       operation: guideScan
       input:
@@ -217,7 +217,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: riverside
+              ruleId: riverside
     - id: find-education-department
       operation: guideScan
       input:
@@ -229,7 +229,7 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: education-department
+              ruleId: education-department
     - id: find-transportation-services
       operation: guideScan
       input:
@@ -241,75 +241,87 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: transportation-services
+              ruleId: transportation-services
     - id: evaluate-public
       operation: guideEvaluate
       input:
-        guideId: cedar-valley-guide
-        ruleIds:
-          - public
+        selections:
+          - guideId: cedar-valley-guide
+            ruleIds: [public]
       name: Recommend PUBLIC from its guide rule
       assertions:
         - path:
-            - aggregatedMarking
+            - targets
+            - '0'
+            - rendered
           matcher: equals
           value: PUBLIC
         - path:
             - selectedRules
           matcher: contains
           value:
-            id: public
+            rule:
+              ruleId: public
     - id: evaluate-internal
       operation: guideEvaluate
       input:
-        guideId: cedar-valley-guide
-        ruleIds:
-          - internal
+        selections:
+          - guideId: cedar-valley-guide
+            ruleIds: [internal]
       name: Recommend INTERNAL from its guide rule
       assertions:
         - path:
-            - aggregatedMarking
+            - targets
+            - '0'
+            - rendered
           matcher: equals
           value: INTERNAL
         - path:
             - selectedRules
           matcher: contains
           value:
-            id: internal
+            rule:
+              ruleId: internal
     - id: evaluate-confidential
       operation: guideEvaluate
       input:
-        guideId: cedar-valley-guide
-        ruleIds:
-          - confidential
+        selections:
+          - guideId: cedar-valley-guide
+            ruleIds: [confidential]
       name: Recommend CONFIDENTIAL from its guide rule
       assertions:
         - path:
-            - aggregatedMarking
+            - targets
+            - '0'
+            - rendered
           matcher: equals
           value: CONFIDENTIAL
         - path:
             - selectedRules
           matcher: contains
           value:
-            id: confidential
+            rule:
+              ruleId: confidential
     - id: evaluate-restricted
       operation: guideEvaluate
       input:
-        guideId: cedar-valley-guide
-        ruleIds:
-          - restricted
+        selections:
+          - guideId: cedar-valley-guide
+            ruleIds: [restricted]
       name: Recommend RESTRICTED from its guide rule
       assertions:
         - path:
-            - aggregatedMarking
+            - targets
+            - '0'
+            - rendered
           matcher: equals
           value: RESTRICTED
         - path:
             - selectedRules
           matcher: contains
           value:
-            id: restricted
+            rule:
+              ruleId: restricted
     - id: district-file-recommendations
       operation: guideScan
       input:
@@ -323,27 +335,27 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: confidential
+              ruleId: confidential
         - path: []
           matcher: contains
           value:
             rule:
-              id: financial-information
+              ruleId: financial-information
         - path: []
           matcher: contains
           value:
             rule:
-              id: oakwood
+              ruleId: oakwood
         - path: []
           matcher: contains
           value:
             rule:
-              id: transportation-services
+              ruleId: transportation-services
         - path: []
           matcher: contains
           value:
             rule:
-              id: redact-before-release
+              ruleId: redact-before-release
     - id: financial-floor-recommendation
       operation: guideScan
       input:
@@ -355,17 +367,17 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: confidential
+              ruleId: confidential
         - path: []
           matcher: excludes
           value:
             rule:
-              id: internal
+              ruleId: internal
         - path: []
           matcher: excludes
           value:
             rule:
-              id: restricted
+              ruleId: restricted
     - id: security-floor-recommendation
       operation: guideScan
       input:
@@ -377,14 +389,14 @@ testSuite:
           matcher: contains
           value:
             rule:
-              id: restricted
+              ruleId: restricted
         - path: []
           matcher: excludes
           value:
             rule:
-              id: internal
+              ruleId: internal
         - path: []
           matcher: excludes
           value:
             rule:
-              id: confidential
+              ruleId: confidential
