@@ -10,6 +10,7 @@ access:
   rules:
     - id: protection-clearance
       name: Protection clearance
+      description: Your clearance must cover the protection level of this file.
       attribute: clearance
       category: level
       strategy: gte
@@ -21,18 +22,21 @@ access:
       deny_reason: The reader’s trusted clearance is below this protection level.
     - id: sensitive-content-permissions
       name: Sensitive content permissions
+      description: You need permission for every kind of sensitive content marked on this file.
       attribute: sensitive_content_permissions
       category: sensitive_content
       strategy: superset
       deny_reason: The reader lacks permission for one or more sensitive-content kinds.
     - id: permitted-school
       name: Permitted school
+      description: You must belong to at least one school listed on this file.
       attribute: school_memberships
       category: permitted_schools
       strategy: includes
       deny_reason: None of the reader’s trusted school memberships is permitted.
     - id: recipient-organization
       name: Recipient organization
+      description: Your organization must be an approved recipient of this file.
       attribute: recipient_organizations
       category: allow_sharing_with
       strategy: includes

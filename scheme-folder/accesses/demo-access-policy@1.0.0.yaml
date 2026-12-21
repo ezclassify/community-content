@@ -12,11 +12,13 @@ access:
   rules:
     - id: level-clearance
       name: Marking level
+      description: Your clearance must meet or exceed the marked level.
       attribute: clearance
       category: level
       strategy: gte
     - id: control-membership
       name: Handling controls
+      description: You must belong to every control group named in the marking.
       attribute: control_groups
       category: controls
       strategy: superset

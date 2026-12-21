@@ -10,6 +10,7 @@ access:
   rules:
     - id: protection-clearance
       name: Protection clearance
+      description: Your clearance must cover the protection level of this file.
       attribute: clearance
       category: level
       strategy: gte
