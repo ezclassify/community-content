@@ -43,7 +43,6 @@ scheme:
         label: Permitted schools
         single: false
         sort: alphabetical
-        collapse_groups: true
         rollup: pipeline
         position: 2
       - id: allow_sharing_with
@@ -207,7 +206,7 @@ scheme:
         definition: >-
           A finite group containing Oakwood Middle School, Pinecrest Middle School, and Riverside High School. It is not a wildcard or an access grant.
         guidance: >-
-          Use ALL by itself for a file permitted at all three schools. Combined markings retain only schools permitted by every contributing marking; permission for all three is displayed as ALL.
+          Use ALL by itself for a file permitted at all three schools. Combined markings retain only schools permitted by every contributing marking. A school or ALL is written when a contributing marking wrote it.
         views:
           default: ALL
           short: ALL
@@ -437,7 +436,7 @@ scheme:
           - { category: level, has: INTERNAL }
           - { category: level, has: CONFIDENTIAL }
           - { category: level, has: RESTRICTED }
-      action: require
+      action: add
       category: allow_sharing_with
       target: CEDAR_VALLEY_DISTRICT
       explanation: >-

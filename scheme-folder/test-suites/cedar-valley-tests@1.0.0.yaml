@@ -309,6 +309,52 @@ testSuite:
           value:
             categoryId: allow_sharing_with
             conceptId: CEDAR_VALLEY_DISTRICT
+    - id: school-beside-all-stays-written
+      operation: process
+      input:
+        marking: INTERNAL//ALL/OAKWOOD
+      name: A school written beside ALL stays written
+      assertions:
+        - path:
+            - valid
+          matcher: equals
+          value: true
+        - path:
+            - rendered
+          matcher: equals
+          value: INTERNAL//ALL/OAKWOOD
+    - id: combined-schools-keep-stated-names
+      operation: aggregate
+      input:
+        markings:
+          - INTERNAL//ALL
+          - CONFIDENTIAL//OAKWOOD/PINECREST/RIVERSIDE
+      name: Combined school limits keep the names the inputs wrote
+      assertions:
+        - path:
+            - valid
+          matcher: equals
+          value: true
+        - path:
+            - rendered
+          matcher: equals
+          value: CONFIDENTIAL//ALL/OAKWOOD/PINECREST/RIVERSIDE
+    - id: all-with-one-school-keeps-that-school
+      operation: aggregate
+      input:
+        markings:
+          - INTERNAL//ALL
+          - CONFIDENTIAL//OAKWOOD
+      name: ALL combined with one school keeps only that school
+      assertions:
+        - path:
+            - valid
+          matcher: equals
+          value: true
+        - path:
+            - rendered
+          matcher: equals
+          value: CONFIDENTIAL//OAKWOOD
     - id: all-schools-expanded
       operation: process
       input:
