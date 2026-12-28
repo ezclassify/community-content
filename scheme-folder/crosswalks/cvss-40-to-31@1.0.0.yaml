@@ -860,12 +860,8 @@ crosswalk:
           sources:
             - category: attack_complexity
               concept: AC_L
-            - category: attack_complexity
-              concept: AC_H
             - category: attack_requirements
               concept: AT_N
-            - category: attack_requirements
-              concept: AT_P
           targets:
             - category: attack_complexity
               concept: AC_L
