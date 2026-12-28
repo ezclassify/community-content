@@ -2290,7 +2290,6 @@ scheme:
       - id: fix-case
         type: case
         description: CVSS metric values are uppercase
-        correction: upper
         explanation: Converted metric value to uppercase
         pattern: '(mav|mac|mat|mpr|mui|mvc|mvi|mva|msc|msi|msa|av|ac|at|pr|ui|vc|vi|va|sc|si|sa|cr|ir|ar|au|re|e|s|r|v|u):[a-z]'
   render:
@@ -2370,7 +2369,6 @@ scheme:
         view: default
         surface: severity
         mode: inline
-        separator: ''
         fields:
           - category: severity
   default_scope: default

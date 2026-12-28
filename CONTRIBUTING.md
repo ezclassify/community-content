@@ -259,7 +259,6 @@ scheme:
               view: default
               surface: default
               mode: inline
-              separator: ''
               fields:
                   - category: level
                     separator: ''

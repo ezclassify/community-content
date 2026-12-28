@@ -117,7 +117,6 @@ scheme:
       - id: fix-case
         type: case
         description: TLP levels are uppercase
-        correction: upper
         explanation: Converted TLP level to uppercase
         pattern: 'tlp[:\s]?(red|amber\+strict|amber|green|clear|white)'
   render:
@@ -128,14 +127,12 @@ scheme:
         view: default
         surface: default
         mode: inline
-        separator: ''
         fields:
           - category: tlp_level
       - id: short
         view: short
         surface: default
         mode: inline
-        separator: ''
         fields:
           - category: tlp_level
   default_scope: default

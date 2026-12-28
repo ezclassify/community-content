@@ -646,7 +646,6 @@ scheme:
       - id: fix-case
         type: case
         description: CVSS metric values are uppercase
-        correction: upper
         explanation: Converted metric value to uppercase
         pattern: '(av|ac|pr|ui|s|c|i|a|e|rl|rc|cr|ir|ar):[a-z]'
   render:

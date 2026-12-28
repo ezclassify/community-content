@@ -182,7 +182,6 @@ describe('CVSS v4.0 scheme document', () => {
   it('records a case correction for lowercase metric values', () => {
     const fixCase = cvssV4.scheme.parse?.normalize?.find((rule) => rule.id === 'fix-case')
     expect(fixCase).toBeDefined()
-    expect(fixCase?.correction).toBe('upper')
     const pattern = new RegExp(String(fixCase?.pattern))
     expect(pattern.test('av:n')).toBe(true)
     expect(pattern.test('msi:s')).toBe(true)
