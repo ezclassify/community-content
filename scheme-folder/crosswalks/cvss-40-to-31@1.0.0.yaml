@@ -31,8 +31,6 @@ crosswalk:
     version: 3.1.0
   mappings:
     - id: carry-attack_vector-AV_N
-      documentation: |-
-        Base metrics whose values 3.1 shares.
       source:
         category: attack_vector
         concept: AV_N
@@ -144,8 +142,6 @@ crosswalk:
       citation: https://www.first.org/cvss/v3.1/specification-document
 
     - id: carry-exploit-maturity-proof-of-concept
-      documentation: |-
-        Threat metrics. Exploit Maturity maps back to Exploit Code Maturity.
       source:
         category: exploit_maturity
         concept: E_P
@@ -180,8 +176,6 @@ crosswalk:
       citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
 
     - id: omit-safety-S_N
-      documentation: |-
-        Supplemental metrics. 3.1 has no field for any of them.
       source:
         category: safety
         concept: S_N
@@ -311,8 +305,6 @@ crosswalk:
       citation: https://www.first.org/cvss/v3.1/specification-document
 
     - id: omit-exploit_maturity-E_X
-      documentation: |-
-        Explicit Not Defined values of the Threat and Supplemental metrics.
       source:
         category: exploit_maturity
         concept: E_X
@@ -370,9 +362,6 @@ crosswalk:
       citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
 
     - id: omit-confidentiality_requirement-CR_X
-      documentation: |-
-        Environmental metrics: Security Requirements and the Modified Base metrics,
-        including their explicit Not Defined values. The rubric reads none of them.
       source:
         category: confidentiality_requirement
         concept: CR_X
@@ -830,8 +819,6 @@ crosswalk:
       citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
   selections:
     - id: derive-attack-complexity
-      documentation: |-
-        Cross-field decisions from the FIRST rubric.
       strategy: first-match
       candidates:
         - id: high
