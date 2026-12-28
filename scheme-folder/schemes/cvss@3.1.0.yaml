@@ -93,13 +93,13 @@ scheme:
         position: 11
       - id: integrity_requirement
         label: Integrity Requirement (IR)
-        citation: FIRST CVSS v3.1 Specification Document, Section 4.2, https://www.first.org/cvss/v3.1/specification-document
+        citation: FIRST CVSS v3.1 Specification Document, Section 4.1, https://www.first.org/cvss/v3.1/specification-document
         single: true
         rollup: max
         position: 12
       - id: availability_requirement
         label: Availability Requirement (AR)
-        citation: FIRST CVSS v3.1 Specification Document, Section 4.3, https://www.first.org/cvss/v3.1/specification-document
+        citation: FIRST CVSS v3.1 Specification Document, Section 4.1, https://www.first.org/cvss/v3.1/specification-document
         single: true
         rollup: max
         position: 13

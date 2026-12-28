@@ -43,14 +43,14 @@
 | CR_L | Confidentiality Requirement: Low | CVSS v3.1 Spec | Section 4.1 |
 | CR_M | Confidentiality Requirement: Medium | CVSS v3.1 Spec | Section 4.1 |
 | CR_H | Confidentiality Requirement: High | CVSS v3.1 Spec | Section 4.1 |
-| IR_X | Integrity Requirement: Not Defined | CVSS v3.1 Spec | Section 4.2 |
-| IR_L | Integrity Requirement: Low | CVSS v3.1 Spec | Section 4.2 |
-| IR_M | Integrity Requirement: Medium | CVSS v3.1 Spec | Section 4.2 |
-| IR_H | Integrity Requirement: High | CVSS v3.1 Spec | Section 4.2 |
-| AR_X | Availability Requirement: Not Defined | CVSS v3.1 Spec | Section 4.3 |
-| AR_L | Availability Requirement: Low | CVSS v3.1 Spec | Section 4.3 |
-| AR_M | Availability Requirement: Medium | CVSS v3.1 Spec | Section 4.3 |
-| AR_H | Availability Requirement: High | CVSS v3.1 Spec | Section 4.3 |
+| IR_X | Integrity Requirement: Not Defined | CVSS v3.1 Spec | Section 4.1 |
+| IR_L | Integrity Requirement: Low | CVSS v3.1 Spec | Section 4.1 |
+| IR_M | Integrity Requirement: Medium | CVSS v3.1 Spec | Section 4.1 |
+| IR_H | Integrity Requirement: High | CVSS v3.1 Spec | Section 4.1 |
+| AR_X | Availability Requirement: Not Defined | CVSS v3.1 Spec | Section 4.1 |
+| AR_L | Availability Requirement: Low | CVSS v3.1 Spec | Section 4.1 |
+| AR_M | Availability Requirement: Medium | CVSS v3.1 Spec | Section 4.1 |
+| AR_H | Availability Requirement: High | CVSS v3.1 Spec | Section 4.1 |
 
 ## Categories
 | Category ID | Label | Source | Reference |
@@ -67,8 +67,8 @@
 | remediation_level | Remediation Level (RL) | CVSS v3.1 Spec | Section 3.2 |
 | report_confidence | Report Confidence (RC) | CVSS v3.1 Spec | Section 3.3 |
 | confidentiality_requirement | Confidentiality Requirement (CR) | CVSS v3.1 Spec | Section 4.1 |
-| integrity_requirement | Integrity Requirement (IR) | CVSS v3.1 Spec | Section 4.2 |
-| availability_requirement | Availability Requirement (AR) | CVSS v3.1 Spec | Section 4.3 |
+| integrity_requirement | Integrity Requirement (IR) | CVSS v3.1 Spec | Section 4.1 |
+| availability_requirement | Availability Requirement (AR) | CVSS v3.1 Spec | Section 4.1 |
 
 ## Key Constraints
 | Constraint ID | Description | Source | Reference |
@@ -85,5 +85,5 @@
 | exclusive-rl | Only one Remediation Level value | CVSS v3.1 Spec | Section 3.2 |
 | exclusive-rc | Only one Report Confidence value | CVSS v3.1 Spec | Section 3.3 |
 | exclusive-cr | Only one Confidentiality Requirement value | CVSS v3.1 Spec | Section 4.1 |
-| exclusive-ir | Only one Integrity Requirement value | CVSS v3.1 Spec | Section 4.2 |
-| exclusive-ar | Only one Availability Requirement value | CVSS v3.1 Spec | Section 4.3 |
+| exclusive-ir | Only one Integrity Requirement value | CVSS v3.1 Spec | Section 4.1 |
+| exclusive-ar | Only one Availability Requirement value | CVSS v3.1 Spec | Section 4.1 |

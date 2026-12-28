@@ -15,7 +15,7 @@ organization-to-organization sharing of incident and threat material, and it
 deliberately stays small enough to be understood without training.
 
 TLP is a sharing convention, not a security classification system. In FIRST's
-own words it is "not a 'control marking' or classification scheme"
+own words it is "not a formal classification scheme"
 ([FIRST, TLP v2.0](https://www.first.org/tlp/)). It carries no legal authority
 of its own, and it does not replace a classification marking where one applies.
 
