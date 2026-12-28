@@ -2,9 +2,8 @@
 /**
  * Regenerate the scheme-folder manifest from the files on disk.
  *
- * Library-level equivalent of `ezclassify scheme fmt scheme-folder`, but built
- * on public packages only, so a contributor with a clean clone can run it. The
- * work is file accounting: read each definition's in-file `id` and `version`,
+ * Run it with `npm run fmt`. It is built on public packages only, so a
+ * contributor with a clean clone can run it. The work is file accounting: read each definition's in-file `id` and `version`,
  * normalize its filename to `<id>@<version>.yaml`, and rewrite
  * `scheme-folder/scheme-folder.yaml` to index exactly what is there.
  *
