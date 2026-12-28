@@ -108,37 +108,37 @@ scheme:
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 20
+        position: 27
       - id: automatable
         label: Automatable (AU)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 21
+        position: 28
       - id: recovery
         label: Recovery (R)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 22
+        position: 29
       - id: value_density
         label: Value Density (V)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 23
+        position: 30
       - id: response_effort
         label: Vulnerability Response Effort (RE)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 24
+        position: 31
       - id: provider_urgency
         label: Provider Urgency (U)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 25
+        position: 32
       - id: confidentiality_requirement
         label: Confidentiality Requirement (CR)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.1 (Security Requirements), https://www.first.org/cvss/v4.0/specification-document
@@ -186,43 +186,43 @@ scheme:
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 26
+        position: 20
       - id: modified_vc_impact
         label: Modified Vulnerable System Confidentiality (MVC)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 27
+        position: 21
       - id: modified_vi_impact
         label: Modified Vulnerable System Integrity (MVI)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 28
+        position: 22
       - id: modified_va_impact
         label: Modified Vulnerable System Availability (MVA)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 29
+        position: 23
       - id: modified_sc_impact
         label: Modified Subsequent System Confidentiality (MSC)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 30
+        position: 24
       - id: modified_si_impact
         label: Modified Subsequent System Integrity (MSI)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 31
+        position: 25
       - id: modified_sa_impact
         label: Modified Subsequent System Availability (MSA)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 32
+        position: 26
     concepts:
       - id: AV_N
         name: 'Attack Vector: Network'
