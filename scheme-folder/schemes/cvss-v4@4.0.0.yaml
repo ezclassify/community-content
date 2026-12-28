@@ -295,7 +295,7 @@ scheme:
         definition: >-
           No measurable extra work is needed beyond reaching the system to obtain a working exploit.
         guidance: >-
-          Select when no specialized access conditions or extenuating circumstances exist; the attack can be reliably reproduced at will.
+          Select when the attacker has no target-specific protection to get around and can expect repeatable success.
         views:
           default: 'AC:L'
           metric: L
@@ -311,7 +311,7 @@ scheme:
         definition: >-
           A working exploit depends on evading or defeating a hardening measure that would otherwise block the attack.
         guidance: >-
-          Select when the attack requires the attacker to invest measurable effort in preparation or execution against the specific target, such as winning a race condition or performing target-specific reconnaissance.
+          Select when the attacker must defeat a protection that is in place, such as address space randomization, or first obtain a target-specific secret. A race condition belongs to Attack Requirements.
         views:
           default: 'AC:H'
           metric: H
@@ -740,7 +740,7 @@ scheme:
       - id: E_A
         name: 'Exploit Maturity: Attacked'
         definition: >-
-          Exploit intelligence reports attacks in progress, with ready-made exploit tooling in circulation.
+          Exploit intelligence reports attacks on this vulnerability, attempted or successful, or ready-made tooling that simplifies them.
         guidance: >-
           Select when there is evidence of active exploitation in the wild or when weaponized exploit code is publicly available.
         views:
@@ -756,7 +756,7 @@ scheme:
       - id: E_P
         name: 'Exploit Maturity: POC'
         definition: >-
-          Exploit intelligence reports public proof-of-concept code, or a practical demonstration is not feasible on most systems.
+          Exploit intelligence reports public proof-of-concept code, but no attacks and no ready-made tooling that simplifies them.
         guidance: Select when a proof-of-concept exists but no reliable weaponized exploit or active exploitation has been observed.
         views:
           default: 'E:P'
@@ -1145,8 +1145,8 @@ scheme:
       - id: CR_X
         name: 'Confidentiality Requirement: Not Defined'
         definition: >-
-          This metric value is not being used; the corresponding Base metric is left unmodified when computing the environmental score.
-        guidance: Select when the confidentiality requirement is unknown or the default assumption of Medium should apply.
+          There is not enough information to choose another value. Scoring treats Not Defined as High, the worst case.
+        guidance: Select when the confidentiality requirement is unknown.
         views:
           default: 'CR:X'
           metric: X
@@ -1208,8 +1208,8 @@ scheme:
       - id: IR_X
         name: 'Integrity Requirement: Not Defined'
         definition: >-
-          This metric value is not being used; the corresponding Base metric is left unmodified when computing the environmental score.
-        guidance: Select when the integrity requirement is unknown or the default assumption of Medium should apply.
+          There is not enough information to choose another value. Scoring treats Not Defined as High, the worst case.
+        guidance: Select when the integrity requirement is unknown.
         views:
           default: 'IR:X'
           metric: X
@@ -1271,8 +1271,8 @@ scheme:
       - id: AR_X
         name: 'Availability Requirement: Not Defined'
         definition: >-
-          This metric value is not being used; the corresponding Base metric is left unmodified when computing the environmental score.
-        guidance: Select when the availability requirement is unknown or the default assumption of Medium should apply.
+          There is not enough information to choose another value. Scoring treats Not Defined as High, the worst case.
+        guidance: Select when the availability requirement is unknown.
         views:
           default: 'AR:X'
           metric: X
