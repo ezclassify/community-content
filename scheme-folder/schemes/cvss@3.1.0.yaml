@@ -649,10 +649,6 @@ scheme:
         correction: upper
         explanation: Converted metric value to uppercase
         pattern: '(av|ac|pr|ui|s|c|i|a|e|rl|rc|cr|ir|ar):[a-z]'
-      - id: fix-redundant
-        type: dedup
-        description: Remove duplicate metric values
-        explanation: Removed duplicate metric value
   render:
     default: vector
     formats:

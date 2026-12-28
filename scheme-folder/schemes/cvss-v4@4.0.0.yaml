@@ -2444,10 +2444,6 @@ scheme:
         correction: upper
         explanation: Converted metric value to uppercase
         pattern: '(mav|mac|mat|mpr|mui|mvc|mvi|mva|msc|msi|msa|av|ac|at|pr|ui|vc|vi|va|sc|si|sa|cr|ir|ar|au|re|e|s|r|v|u):[a-z]'
-      - id: fix-redundant
-        type: dedup
-        description: Remove duplicate metric values
-        explanation: Removed duplicate CVSS metric value
   render:
     surface_separator: "\n"
     surfaces:

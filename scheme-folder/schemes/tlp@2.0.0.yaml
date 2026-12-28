@@ -134,10 +134,6 @@ scheme:
         correction: upper
         explanation: Converted TLP level to uppercase
         pattern: 'tlp[:\s]?(red|amber\+strict|amber|green|clear|white)'
-      - id: fix-redundant
-        type: dedup
-        description: Remove duplicate TLP levels
-        explanation: Removed duplicate TLP level
   render:
     color_from: tlp_level
     default: default
