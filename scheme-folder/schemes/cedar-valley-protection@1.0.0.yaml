@@ -112,6 +112,7 @@ scheme:
     default: default
     formats:
       - id: default
+        documentation: Write the marking in full words.
         view: default
         surface: marking
         mode: inline
@@ -122,6 +123,7 @@ scheme:
             separator: /
             separator_aliases: [ ',' ]
       - id: short
+        documentation: Write the marking in abbreviations.
         view: short
         surface: marking
         mode: inline
@@ -132,6 +134,7 @@ scheme:
             separator: /
             separator_aliases: [ ',' ]
       - id: instructions
+        documentation: Write the marking in full words with space between its parts, for a reader to follow.
         view: long
         surface: marking
         mode: inline

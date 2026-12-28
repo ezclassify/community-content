@@ -473,6 +473,7 @@ scheme:
         The district is implicit for nonpublic files; authors choose only additional external recipients.
   rollup_pipelines:
     - id: school-scope-intersection
+      name: School Scope
       categories:
         - permitted_schools
       explanation: >-
@@ -488,6 +489,7 @@ scheme:
         - then:
             union: true
     - id: external-sharing-intersection
+      name: External Sharing
       categories:
         - allow_sharing_with
       explanation: >-
@@ -513,6 +515,7 @@ scheme:
     default: long
     formats:
       - id: long
+        documentation: Write the marking in full words.
         surface: marking
         mode: inline
         view: default
@@ -535,6 +538,7 @@ scheme:
             separator: /
             separator_aliases: [ ',' ]
       - id: short
+        documentation: Write the marking in abbreviations.
         surface: marking
         mode: inline
         view: short
@@ -557,6 +561,7 @@ scheme:
             separator: /
             separator_aliases: [ ',' ]
       - id: instructions
+        documentation: Write the marking in full words with space between its parts, for a reader to follow.
         surface: marking
         mode: inline
         view: long
