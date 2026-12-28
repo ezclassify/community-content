@@ -41,7 +41,7 @@ checks these cases.
 
 - `TLP:RED` round-trips unchanged.
 - `tlp:amber+strict` normalizes to `TLP:AMBER+STRICT`.
-- The alias `GREEN` resolves to `TLP:GREEN`.
+- `GREEN`, the short form, resolves to `TLP:GREEN`.
 - `TLP:WHITE`, retired in v2.0, resolves to `TLP:CLEAR`.
 - `TLP:RED` renders as `RED` in the `short` format.
 - `TLP:GREEN` aggregated with `TLP:RED` rolls up to `TLP:RED`.

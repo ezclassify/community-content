@@ -49,8 +49,8 @@ testSuite:
         - { path: [valid], matcher: equals, value: true }
         - { path: [rendered], matcher: equals, value: 'TLP:AMBER+STRICT' }
 
-    - id: bare-color-alias
-      description: A bare level name resolves through the concept's aliases.
+    - id: bare-color
+      description: A bare level name is the short view of the label, and it reads back to the same level.
       operation: process
       input:
         marking: GREEN

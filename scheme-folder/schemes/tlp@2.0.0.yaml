@@ -30,8 +30,6 @@ scheme:
           default: 'TLP:CLEAR'
           short: CLEAR
         aliases:
-          - CLEAR
-          - 'TLP:CLEAR'
           - WHITE
           - 'TLP:WHITE'
         categories:
@@ -50,9 +48,6 @@ scheme:
         views:
           default: 'TLP:GREEN'
           short: GREEN
-        aliases:
-          - GREEN
-          - 'TLP:GREEN'
         categories:
           - tlp_level
         color:
@@ -69,9 +64,6 @@ scheme:
         views:
           default: 'TLP:AMBER'
           short: AMBER
-        aliases:
-          - AMBER
-          - 'TLP:AMBER'
         categories:
           - tlp_level
         color:
@@ -88,9 +80,6 @@ scheme:
         views:
           default: 'TLP:AMBER+STRICT'
           short: AMBER+STRICT
-        aliases:
-          - AMBER+STRICT
-          - 'TLP:AMBER+STRICT'
         categories:
           - tlp_level
         color:
@@ -107,9 +96,6 @@ scheme:
         views:
           default: 'TLP:RED'
           short: RED
-        aliases:
-          - RED
-          - 'TLP:RED'
         categories:
           - tlp_level
         color:

@@ -240,8 +240,6 @@ scheme:
               name: Low
               views:
                   default: LOW
-              aliases:
-                  - LOW
               categories:
                   - level
               position: 0
@@ -250,8 +248,6 @@ scheme:
               name: High
               views:
                   default: HIGH
-              aliases:
-                  - HIGH
               categories:
                   - level
               position: 1

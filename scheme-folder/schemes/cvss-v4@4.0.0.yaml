@@ -234,7 +234,6 @@ scheme:
           metric: 'N'
           label: Network
         aliases:
-          - 'AV:N'
           - AV N
           - Attack Vector Network
         categories:
@@ -252,7 +251,6 @@ scheme:
           metric: A
           label: Adjacent
         aliases:
-          - 'AV:A'
           - AV A
           - Attack Vector Adjacent
         categories:
@@ -270,7 +268,6 @@ scheme:
           metric: L
           label: Local
         aliases:
-          - 'AV:L'
           - AV L
           - Attack Vector Local
         categories:
@@ -287,7 +284,6 @@ scheme:
           metric: P
           label: Physical
         aliases:
-          - 'AV:P'
           - AV P
           - Attack Vector Physical
         categories:
@@ -305,7 +301,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'AC:L'
           - AC L
         categories:
           - attack_complexity
@@ -322,7 +317,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'AC:H'
           - AC H
         categories:
           - attack_complexity
@@ -338,7 +332,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'AT:N'
           - AT N
         categories:
           - attack_requirements
@@ -355,7 +348,6 @@ scheme:
           metric: P
           label: Present
         aliases:
-          - 'AT:P'
           - AT P
         categories:
           - attack_requirements
@@ -371,7 +363,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'PR:N'
           - PR N
         categories:
           - privileges_required
@@ -388,7 +379,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'PR:L'
           - PR L
         categories:
           - privileges_required
@@ -405,7 +395,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'PR:H'
           - PR H
         categories:
           - privileges_required
@@ -421,7 +410,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'UI:N'
           - UI N
         categories:
           - user_interaction
@@ -438,7 +426,6 @@ scheme:
           metric: P
           label: Passive
         aliases:
-          - 'UI:P'
           - UI P
         categories:
           - user_interaction
@@ -455,7 +442,6 @@ scheme:
           metric: A
           label: Active
         aliases:
-          - 'UI:A'
           - UI A
         categories:
           - user_interaction
@@ -472,7 +458,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'VC:H'
           - VC H
         categories:
           - vc_impact
@@ -489,7 +474,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'VC:L'
           - VC L
         categories:
           - vc_impact
@@ -505,7 +489,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'VC:N'
           - VC N
         categories:
           - vc_impact
@@ -521,7 +504,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'VI:H'
           - VI H
         categories:
           - vi_impact
@@ -537,7 +519,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'VI:L'
           - VI L
         categories:
           - vi_impact
@@ -553,7 +534,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'VI:N'
           - VI N
         categories:
           - vi_impact
@@ -570,7 +550,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'VA:H'
           - VA H
         categories:
           - va_impact
@@ -587,7 +566,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'VA:L'
           - VA L
         categories:
           - va_impact
@@ -603,7 +581,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'VA:N'
           - VA N
         categories:
           - va_impact
@@ -620,7 +597,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'SC:H'
           - SC H
         categories:
           - sc_impact
@@ -637,7 +613,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'SC:L'
           - SC L
         categories:
           - sc_impact
@@ -653,7 +628,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'SC:N'
           - SC N
         categories:
           - sc_impact
@@ -669,7 +643,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'SI:H'
           - SI H
         categories:
           - si_impact
@@ -686,7 +659,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'SI:L'
           - SI L
         categories:
           - si_impact
@@ -702,7 +674,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'SI:N'
           - SI N
         categories:
           - si_impact
@@ -718,7 +689,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'SA:H'
           - SA H
         categories:
           - sa_impact
@@ -735,7 +705,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'SA:L'
           - SA L
         categories:
           - sa_impact
@@ -751,7 +720,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'SA:N'
           - SA N
         categories:
           - sa_impact
@@ -765,8 +733,6 @@ scheme:
           default: 'E:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'E:X'
         categories:
           - exploit_maturity
         position: -1
@@ -782,9 +748,7 @@ scheme:
           metric: A
           label: Attacked
         aliases:
-          - 'E:A'
           - E A
-          - Attacked
         categories:
           - exploit_maturity
         position: 3
@@ -799,9 +763,7 @@ scheme:
           metric: P
           label: POC
         aliases:
-          - 'E:P'
           - E P
-          - POC
         categories:
           - exploit_maturity
         position: 2
@@ -816,9 +778,7 @@ scheme:
           metric: U
           label: Unreported
         aliases:
-          - 'E:U'
           - E U
-          - Unreported
         categories:
           - exploit_maturity
         position: 1
@@ -830,9 +790,6 @@ scheme:
         views:
           default: Critical
           short: CRITICAL
-        aliases:
-          - Critical
-          - CRITICAL
         categories:
           - severity
         position: 4
@@ -844,9 +801,6 @@ scheme:
         views:
           default: High
           short: HIGH
-        aliases:
-          - High
-          - HIGH
         categories:
           - severity
         position: 3
@@ -859,8 +813,6 @@ scheme:
           default: Medium
           short: MEDIUM
         aliases:
-          - Medium
-          - MEDIUM
           - Med
         categories:
           - severity
@@ -873,9 +825,6 @@ scheme:
         views:
           default: Low
           short: LOW
-        aliases:
-          - Low
-          - LOW
         categories:
           - severity
         position: 1
@@ -887,9 +836,6 @@ scheme:
         views:
           default: None
           short: NONE
-        aliases:
-          - None
-          - NONE
         categories:
           - severity
         position: 0
@@ -902,8 +848,6 @@ scheme:
           default: 'S:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'S:X'
         categories:
           - safety
         position: -1
@@ -917,8 +861,6 @@ scheme:
           default: 'S:N'
           metric: 'N'
           label: Negligible
-        aliases:
-          - 'S:N'
         categories:
           - safety
         position: 0
@@ -933,8 +875,6 @@ scheme:
           default: 'S:P'
           metric: P
           label: Present
-        aliases:
-          - 'S:P'
         categories:
           - safety
         position: 1
@@ -947,8 +887,6 @@ scheme:
           default: 'AU:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'AU:X'
         categories:
           - automatable
         position: -1
@@ -963,8 +901,6 @@ scheme:
           default: 'AU:N'
           metric: 'N'
           label: 'No'
-        aliases:
-          - 'AU:N'
         categories:
           - automatable
         position: 0
@@ -979,8 +915,6 @@ scheme:
           default: 'AU:Y'
           metric: 'Y'
           label: 'Yes'
-        aliases:
-          - 'AU:Y'
         categories:
           - automatable
         position: 1
@@ -993,8 +927,6 @@ scheme:
           default: 'R:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'R:X'
         categories:
           - recovery
         position: -1
@@ -1008,8 +940,6 @@ scheme:
           default: 'R:A'
           metric: A
           label: Automatic
-        aliases:
-          - 'R:A'
         categories:
           - recovery
         position: 2
@@ -1024,8 +954,6 @@ scheme:
           default: 'R:U'
           metric: U
           label: User
-        aliases:
-          - 'R:U'
         categories:
           - recovery
         position: 1
@@ -1040,8 +968,6 @@ scheme:
           default: 'R:I'
           metric: I
           label: Irrecoverable
-        aliases:
-          - 'R:I'
         categories:
           - recovery
         position: 0
@@ -1054,8 +980,6 @@ scheme:
           default: 'V:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'V:X'
         categories:
           - value_density
         position: -1
@@ -1070,8 +994,6 @@ scheme:
           default: 'V:D'
           metric: D
           label: Diffuse
-        aliases:
-          - 'V:D'
         categories:
           - value_density
         position: 0
@@ -1086,8 +1008,6 @@ scheme:
           default: 'V:C'
           metric: C
           label: Concentrated
-        aliases:
-          - 'V:C'
         categories:
           - value_density
         position: 1
@@ -1100,8 +1020,6 @@ scheme:
           default: 'RE:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'RE:X'
         categories:
           - response_effort
         position: -1
@@ -1116,8 +1034,6 @@ scheme:
           default: 'RE:L'
           metric: L
           label: Low
-        aliases:
-          - 'RE:L'
         categories:
           - response_effort
         position: 2
@@ -1132,8 +1048,6 @@ scheme:
           default: 'RE:M'
           metric: M
           label: Moderate
-        aliases:
-          - 'RE:M'
         categories:
           - response_effort
         position: 1
@@ -1148,8 +1062,6 @@ scheme:
           default: 'RE:H'
           metric: H
           label: High
-        aliases:
-          - 'RE:H'
         categories:
           - response_effort
         position: 0
@@ -1162,8 +1074,6 @@ scheme:
           default: 'U:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'U:X'
         categories:
           - provider_urgency
         position: -1
@@ -1179,7 +1089,6 @@ scheme:
           metric: Clear
           label: Clear
         aliases:
-          - 'U:Clear'
           - U Clear
         categories:
           - provider_urgency
@@ -1196,7 +1105,6 @@ scheme:
           metric: Green
           label: Green
         aliases:
-          - 'U:Green'
           - U Green
         categories:
           - provider_urgency
@@ -1213,7 +1121,6 @@ scheme:
           metric: Amber
           label: Amber
         aliases:
-          - 'U:Amber'
           - U Amber
         categories:
           - provider_urgency
@@ -1230,7 +1137,6 @@ scheme:
           metric: Red
           label: Red
         aliases:
-          - 'U:Red'
           - U Red
         categories:
           - provider_urgency
@@ -1246,7 +1152,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'CR:X'
           - CR X
         categories:
           - confidentiality_requirement
@@ -1263,7 +1168,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'CR:H'
           - CR H
         categories:
           - confidentiality_requirement
@@ -1280,7 +1184,6 @@ scheme:
           metric: M
           label: Medium
         aliases:
-          - 'CR:M'
           - CR M
         categories:
           - confidentiality_requirement
@@ -1297,7 +1200,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'CR:L'
           - CR L
         categories:
           - confidentiality_requirement
@@ -1313,7 +1215,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'IR:X'
           - IR X
         categories:
           - integrity_requirement
@@ -1330,7 +1231,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'IR:H'
           - IR H
         categories:
           - integrity_requirement
@@ -1347,7 +1247,6 @@ scheme:
           metric: M
           label: Medium
         aliases:
-          - 'IR:M'
           - IR M
         categories:
           - integrity_requirement
@@ -1364,7 +1263,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'IR:L'
           - IR L
         categories:
           - integrity_requirement
@@ -1380,7 +1278,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'AR:X'
           - AR X
         categories:
           - availability_requirement
@@ -1397,7 +1294,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'AR:H'
           - AR H
         categories:
           - availability_requirement
@@ -1414,7 +1310,6 @@ scheme:
           metric: M
           label: Medium
         aliases:
-          - 'AR:M'
           - AR M
         categories:
           - availability_requirement
@@ -1431,7 +1326,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'AR:L'
           - AR L
         categories:
           - availability_requirement
@@ -1447,7 +1341,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MAV:X'
           - MAV X
         categories:
           - modified_attack_vector
@@ -1464,7 +1357,6 @@ scheme:
           metric: 'N'
           label: Network
         aliases:
-          - 'MAV:N'
           - MAV N
         categories:
           - modified_attack_vector
@@ -1481,7 +1373,6 @@ scheme:
           metric: A
           label: Adjacent
         aliases:
-          - 'MAV:A'
           - MAV A
         categories:
           - modified_attack_vector
@@ -1498,7 +1389,6 @@ scheme:
           metric: L
           label: Local
         aliases:
-          - 'MAV:L'
           - MAV L
         categories:
           - modified_attack_vector
@@ -1514,7 +1404,6 @@ scheme:
           metric: P
           label: Physical
         aliases:
-          - 'MAV:P'
           - MAV P
         categories:
           - modified_attack_vector
@@ -1530,7 +1419,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MAC:X'
           - MAC X
         categories:
           - modified_attack_complexity
@@ -1547,7 +1435,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'MAC:L'
           - MAC L
         categories:
           - modified_attack_complexity
@@ -1564,7 +1451,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'MAC:H'
           - MAC H
         categories:
           - modified_attack_complexity
@@ -1580,7 +1466,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MAT:X'
           - MAT X
         categories:
           - modified_attack_requirements
@@ -1597,7 +1482,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'MAT:N'
           - MAT N
         categories:
           - modified_attack_requirements
@@ -1614,7 +1498,6 @@ scheme:
           metric: P
           label: Present
         aliases:
-          - 'MAT:P'
           - MAT P
         categories:
           - modified_attack_requirements
@@ -1630,7 +1513,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MPR:X'
           - MPR X
         categories:
           - modified_privileges_required
@@ -1647,7 +1529,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'MPR:N'
           - MPR N
         categories:
           - modified_privileges_required
@@ -1664,7 +1545,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'MPR:L'
           - MPR L
         categories:
           - modified_privileges_required
@@ -1681,7 +1561,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'MPR:H'
           - MPR H
         categories:
           - modified_privileges_required
@@ -1697,7 +1576,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MUI:X'
           - MUI X
         categories:
           - modified_user_interaction
@@ -1713,7 +1591,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'MUI:N'
           - MUI N
         categories:
           - modified_user_interaction
@@ -1730,7 +1607,6 @@ scheme:
           metric: P
           label: Passive
         aliases:
-          - 'MUI:P'
           - MUI P
         categories:
           - modified_user_interaction
@@ -1747,7 +1623,6 @@ scheme:
           metric: A
           label: Active
         aliases:
-          - 'MUI:A'
           - MUI A
         categories:
           - modified_user_interaction
@@ -1764,7 +1639,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MVC:X'
           - MVC X
         categories:
           - modified_vc_impact
@@ -1780,7 +1654,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'MVC:H'
           - MVC H
         categories:
           - modified_vc_impact
@@ -1797,7 +1670,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'MVC:L'
           - MVC L
         categories:
           - modified_vc_impact
@@ -1813,7 +1685,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'MVC:N'
           - MVC N
         categories:
           - modified_vc_impact
@@ -1830,7 +1701,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MVI:X'
           - MVI X
         categories:
           - modified_vi_impact
@@ -1846,7 +1716,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'MVI:H'
           - MVI H
         categories:
           - modified_vi_impact
@@ -1863,7 +1732,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'MVI:L'
           - MVI L
         categories:
           - modified_vi_impact
@@ -1879,7 +1747,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'MVI:N'
           - MVI N
         categories:
           - modified_vi_impact
@@ -1896,7 +1763,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MVA:X'
           - MVA X
         categories:
           - modified_va_impact
@@ -1912,7 +1778,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'MVA:H'
           - MVA H
         categories:
           - modified_va_impact
@@ -1929,7 +1794,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'MVA:L'
           - MVA L
         categories:
           - modified_va_impact
@@ -1945,7 +1809,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'MVA:N'
           - MVA N
         categories:
           - modified_va_impact
@@ -1962,7 +1825,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MSC:X'
           - MSC X
         categories:
           - modified_sc_impact
@@ -1978,7 +1840,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'MSC:H'
           - MSC H
         categories:
           - modified_sc_impact
@@ -1995,7 +1856,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'MSC:L'
           - MSC L
         categories:
           - modified_sc_impact
@@ -2011,7 +1871,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'MSC:N'
           - MSC N
         categories:
           - modified_sc_impact
@@ -2028,7 +1887,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MSI:X'
           - MSI X
         categories:
           - modified_si_impact
@@ -2045,7 +1903,6 @@ scheme:
           metric: S
           label: Safety
         aliases:
-          - 'MSI:S'
           - MSI S
         categories:
           - modified_si_impact
@@ -2061,7 +1918,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'MSI:H'
           - MSI H
         categories:
           - modified_si_impact
@@ -2078,7 +1934,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'MSI:L'
           - MSI L
         categories:
           - modified_si_impact
@@ -2094,7 +1949,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'MSI:N'
           - MSI N
         categories:
           - modified_si_impact
@@ -2111,7 +1965,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MSA:X'
           - MSA X
         categories:
           - modified_sa_impact
@@ -2128,7 +1981,6 @@ scheme:
           metric: S
           label: Safety
         aliases:
-          - 'MSA:S'
           - MSA S
         categories:
           - modified_sa_impact
@@ -2144,7 +1996,6 @@ scheme:
           metric: H
           label: High
         aliases:
-          - 'MSA:H'
           - MSA H
         categories:
           - modified_sa_impact
@@ -2161,7 +2012,6 @@ scheme:
           metric: L
           label: Low
         aliases:
-          - 'MSA:L'
           - MSA L
         categories:
           - modified_sa_impact
@@ -2177,7 +2027,6 @@ scheme:
           metric: 'N'
           label: None
         aliases:
-          - 'MSA:N'
           - MSA N
         categories:
           - modified_sa_impact
