@@ -220,6 +220,7 @@ scheme:
           - OAKWOOD
           - PINECREST
           - RIVERSIDE
+        expandable: true
       - id: OAKWOOD
         name: Oakwood Middle School
         definition: >-
