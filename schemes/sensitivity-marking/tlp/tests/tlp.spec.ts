@@ -8,7 +8,7 @@
  * Roundtrip, aggregation, and suggestion behavior are engine semantics and
  * cannot be evaluated in a public content repository. They are stated instead
  * in the test suite `scheme-folder/test-suites/tlp-tests@1.0.0.yaml`, which
- * the EzClassify CLI runs.
+ * an EzClassify authoring runtime runs.
  */
 import {
   schemeDocument,

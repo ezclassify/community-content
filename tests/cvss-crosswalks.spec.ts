@@ -4,8 +4,8 @@
  * These assertions read the authored crosswalk and scheme YAML directly. What a
  * translation produces is engine behavior, stated in the suites
  * `scheme-folder/test-suites/cvss-31-to-40-tests@1.0.0.yaml` and
- * `cvss-40-to-31-tests@1.0.0.yaml`, which the EzClassify CLI runs. This file
- * catches the authoring mistakes a contributor can make without a CLI: a
+ * `cvss-40-to-31-tests@1.0.0.yaml`, which an EzClassify authoring runtime runs.
+ * This file catches the authoring mistakes a contributor can make without one: a
  * mapping that names a metric value its scheme does not declare, two
  * decisions with one id, or a source value left without a decision.
  */

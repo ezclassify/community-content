@@ -4,7 +4,7 @@
  * These assertions read the vocabulary and the rule set straight from the
  * authored YAML. Vector-string round-trip and aggregation are engine behavior,
  * stated in the test suite `scheme-folder/test-suites/cvss-tests@1.0.0.yaml`,
- * which the EzClassify CLI runs.
+ * which an EzClassify authoring runtime runs.
  */
 import {
   schemeDocument,
