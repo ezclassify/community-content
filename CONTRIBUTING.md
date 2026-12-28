@@ -45,7 +45,7 @@ citations live under `schemes/<family>/<id>/`.
 | Format manifest | `npm run fmt`           | Rewrites [`scheme-folder/scheme-folder.yaml`](scheme-folder/scheme-folder.yaml) to index every definition on disk, and renames files to `<id>@<version>.yaml`. Run it after adding or renaming a scheme.                                                                                                        |
 | Build           | `npm run build`         | Runs `validate`, compiles every test suite to `dist/test-suites/`, and builds the YAML string exports under `dist/lib/`. That `dist/` is what ships in the `@ezclassify/schemes` npm package.                                                                                                             |
 | Test            | `npm test`              | Runs Vitest across the repository specs (`npm run test:verbose` for serial verbose).                                                                                                                                                                                                                            |
-| Test suites     | `npm run test:behavior` | Sends every test suite and the definitions it composes to an EzClassify authoring runtime and reports the runtime's verdicts. Maintainer CI runs it on a private runtime; see below.                                                                                                                            |
+| Test suites     | `npm run test:behavior` | Sends every test suite and the definitions it composes to an EzClassify authoring runtime and reports the runtime's verdicts, then checks every example marking the documents show. Maintainer CI runs it on a private runtime; see below.                                                                                                                            |
 | Clean           | `npm run clean`         | Remove build/test artifacts (`:cache` cache-only, `:deep` everything).                                                                                                                                                                                                                                          |
 
 ## Generated references
@@ -79,6 +79,11 @@ EZCLASSIFY_AUTHORING_URL=http://127.0.0.1:3000 npm run test:behavior
 # starts the runtime it plans and stops it afterward:
 EZCLASSIFY_STAGE_PLAN=/path/to/stage/stage.json npm run test:behavior -- --report ./test-results/schemes.json
 ```
+
+The same run validates every example marking the repository's Markdown pages and
+definitions show, so a reader can paste any of them and get a valid result. It
+finds them by the text the scheme opens its markings with, such as `TLP:`. Put
+an invalid marking in a test suite, where the case says what is wrong with it.
 
 Every suite in the folder runs. A suite the runtime refuses to read, compose or
 run counts as a failure, and so does a run in which no case passes.

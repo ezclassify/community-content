@@ -1,7 +1,7 @@
 /**
  * The behavior lane: `scripts/behavioral-suites.mjs` sends the folder's
  * suites and the definitions they compose to an authoring runtime and reports
- * the runtime's verdicts. A stand-in runtime plays the three routes, so these
+ * the runtime's verdicts. A stand-in runtime plays the four routes, so these
  * cases prove what the lane sends and that each way it can go wrong exits red.
  * The real verdicts come from a licensed dev-root runtime (`npm run test:behavior`).
  */
@@ -186,6 +186,22 @@ describe('the behavioral lane', () => {
     expect(result.out).toContain('the draft was refused: does not compose')
   })
 
+  it('validates every example marking the documents show', async () => {
+    const result = await staged()
+    const asked = result.requests.filter((r) => r.url.endsWith('/scheme/validate'))
+    expect(asked.length).toBeGreaterThan(0)
+    expect(result.out).toContain(`${asked.length} of ${asked.length} example markings are valid`)
+  })
+
+  it('fails and says where the document shows a marking the runtime does not accept', async () => {
+    const { requests } = await staged()
+    const { marking } = requests.find((r) => r.url.endsWith('/scheme/validate'))!.body
+    const result = await staged({ FAKE_INVALID: marking })
+    expect(result.code).toBe(1)
+    expect(result.out).toMatch(/FAIL \S+\.(md|yaml):\d+ shows /)
+    expect(result.out).toContain(`shows ${marking}: That value is not allowed here.`)
+  })
+
   it('writes the runtimes reports when asked, and refuses a report flag with no path', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'behavior-report-'))
     temps.push(dir)
@@ -195,6 +211,7 @@ describe('the behavioral lane', () => {
     const parsed = JSON.parse(fs.readFileSync(report, 'utf-8'))
     expect(parsed.engineVersion).toBe('9.9.9-fake')
     expect(parsed.runs.length).toBeGreaterThan(0)
+    expect(parsed.examples.length).toBeGreaterThan(0)
     const bare = await lane({ EZCLASSIFY_AUTHORING_URL: 'http://127.0.0.1:1' }, ['--report'])
     expect(bare.code).toBe(1)
     expect(bare.err).toContain('--report needs a file path')

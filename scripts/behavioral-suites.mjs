@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Run the folder's behavior suites on an EzClassify authoring runtime.
+ * Run the folder's behavior suites on an EzClassify authoring runtime, and check
+ * that every example marking the documents show is valid there.
  *
  * This explicit lane needs a licensed dev-root authoring runtime, which `stage`
  * in the engine repository writes an installation for. Name a running one with
@@ -15,12 +16,13 @@ import yaml from 'js-yaml';
 
 import {
     LaneError,
+    checkExamples,
     launchStaged,
     passed,
     runFolderSuites,
     summarize,
 } from './lib/behavior-run.mjs';
-import { FOLDER } from './lib/scheme-folder.mjs';
+import { FOLDER, REPO_ROOT } from './lib/scheme-folder.mjs';
 
 const args = process.argv.slice(2);
 const reportFlagIndex = args.indexOf('--report');
@@ -50,13 +52,16 @@ if (Boolean(url) === Boolean(plan)) {
 
 let staged;
 let result;
+let examples;
 try {
     staged = plan ? await launchStaged(plan) : undefined;
-    result = await runFolderSuites({
+    const target = {
         folder: FOLDER,
         baseUrl: staged?.baseUrl ?? url,
         parse: (text) => yaml.load(text),
-    });
+    };
+    result = await runFolderSuites(target);
+    examples = await checkExamples({ ...target, root: REPO_ROOT });
 } catch (error) {
     if (!(error instanceof LaneError)) throw error;
     console.error(`[behavior] ${error.message}`);
@@ -66,11 +71,18 @@ try {
 }
 
 for (const run of result.runs) console.log(`[behavior] ${summarize(run)}`);
-if (reportPath) fs.writeFileSync(reportPath, `${JSON.stringify(result, null, 2)}\n`);
+const invalid = examples.filter((example) => example.problem !== undefined);
+for (const { file, line, marking, problem } of invalid)
+    console.log(`[behavior] FAIL ${file}:${line} shows ${marking}: ${problem}`);
+if (reportPath)
+    fs.writeFileSync(reportPath, `${JSON.stringify({ ...result, examples }, null, 2)}\n`);
 
-const ok = result.runs.length > 0 && result.runs.every(passed);
+const ok = result.runs.length > 0 && result.runs.every(passed) && invalid.length === 0;
 console.log(
     `[behavior] engine ${result.engineVersion}: ${result.runs.filter(passed).length} of ${result.runs.length} suites passed`,
+);
+console.log(
+    `[behavior] ${examples.length - invalid.length} of ${examples.length} example markings are valid`,
 );
 if (process.env['GITHUB_OUTPUT']) {
     fs.appendFileSync(process.env['GITHUB_OUTPUT'], `status=${ok ? 'passed' : 'failed'}\n`);

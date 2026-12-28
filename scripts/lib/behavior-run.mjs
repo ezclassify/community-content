@@ -5,8 +5,9 @@
  * crosswalks it runs against, with their layers. This module reads those
  * documents from the folder, sends them to the runtime's draft door
  * (`PUT /v1/sandbox/ctx`) and runs the suite against the draft it answers with
- * (`POST /v1/authoring/suites/run`). It evaluates nothing itself: every verdict
- * is the runtime's.
+ * (`POST /v1/authoring/suites/run`). It asks the same runtime about every example
+ * marking the documents show. It evaluates nothing itself: every verdict is the
+ * runtime's.
  *
  * The runtime is a licensed dev-root build that `stage` in the engine
  * repository writes an installation for. A caller either names a running one
@@ -17,6 +18,7 @@
 import { spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 
+import { readExamples } from './examples.mjs';
 import { TYPE_DIRS, listTypeDirFiles } from './scheme-folder.mjs';
 import { readTestSuites } from './test-suites.mjs';
 
@@ -210,6 +212,55 @@ export async function runFolderSuites({ folder, baseUrl, parse, send = fetch }) 
         }
     }
     return { engineVersion: health.body.engineVersion, runs };
+}
+
+/**
+ * Validate every example marking the repository's documents show, on a draft of
+ * the scheme it belongs to.
+ *
+ * @param {object} options
+ * @param {string} options.root Repository root, whose documents are read.
+ * @param {string} options.folder Scheme-folder root.
+ * @param {string} options.baseUrl The runtime's origin.
+ * @param {(text: string) => unknown} options.parse YAML reader.
+ * @param {typeof fetch} [options.send] Fetch override for tests.
+ * @returns {Promise<Array<{scheme: string, marking: string, file: string, line: number, problem?: string}>>}
+ *   One entry per example; `problem` says why the runtime did not accept it.
+ */
+export async function checkExamples({ root, folder, baseUrl, parse, send = fetch }) {
+    const base = baseUrl.replace(/\/+$/, '');
+    const documents = readDocuments(folder, parse);
+    const examples = readExamples(root, documents.scheme);
+    const checked = [];
+    for (const [ref, { text }] of documents.scheme) {
+        const own = examples.filter((example) => example.scheme === ref);
+        if (own.length === 0) continue;
+        const draft = await call(send, `${base}/v1/sandbox/ctx`, {
+            method: 'PUT',
+            body: { scheme: text },
+        });
+        const id = draft.status === 200 ? draft.body?.contextId : undefined;
+        for (const example of own) {
+            if (typeof id !== 'string') {
+                checked.push({ ...example, problem: `the draft was refused: ${reason(draft)}` });
+                continue;
+            }
+            const answer = await call(send, `${base}/v1/ctx/${id}/0.0.0/scheme/validate`, {
+                method: 'POST',
+                body: { marking: example.marking },
+            });
+            const result = answer.body?.result;
+            if (answer.status === 200 && result?.valid === true) checked.push(example);
+            else
+                checked.push({
+                    ...example,
+                    problem:
+                        (result?.errors ?? []).map((error) => error.message).join(' ') ||
+                        reason(answer),
+                });
+        }
+    }
+    return checked;
 }
 
 /**
