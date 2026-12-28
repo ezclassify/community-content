@@ -23,7 +23,7 @@ The `cedar-valley` scheme shows how several rules work together:
 
 ## [1.0.0]
 
-The first public release of the community scheme catalog, published as
+The first official release of the community scheme catalog, published as
 `@ezclassify/schemes`. Open-source marking schemes for EzClassify under
 Apache-2.0: three drawn from public standards, the Traffic Light Protocol
 (`tlp`), CVSS v3.1 (`cvss`), and CVSS v4.0 (`cvss-v4`), and three fictional
