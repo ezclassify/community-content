@@ -10,7 +10,7 @@ TLP is not a classification scheme and carries no legal force. It is a sharing
 convention: the originator picks a label, and recipients are expected to honor
 the boundary that label sets.
 
-## The five levels
+## The levels
 
 Each marking is a single label drawn from one axis. The labels are ordered from
 the most open to the most restricted:

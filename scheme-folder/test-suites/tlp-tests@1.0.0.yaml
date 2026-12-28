@@ -72,7 +72,7 @@ testSuite:
         - { path: [assertions], matcher: contains, value: { conceptId: TLP_CLEAR } }
 
     - id: unknown-level-refused
-      description: TLP defines five labels. BLUE is not one of them.
+      description: BLUE is not a TLP label.
       operation: process
       input:
         marking: 'TLP:BLUE'

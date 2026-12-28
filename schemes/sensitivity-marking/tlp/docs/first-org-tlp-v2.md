@@ -19,7 +19,7 @@ own words it is "not a formal classification scheme"
 ([FIRST, TLP v2.0](https://www.first.org/tlp/)). It carries no legal authority
 of its own, and it does not replace a classification marking where one applies.
 
-## The five labels
+## The labels
 
 Each label answers one question: who may the recipient pass this to?
 
