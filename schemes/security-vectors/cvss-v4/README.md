@@ -54,7 +54,7 @@ them as Not Defined for scoring. Explicit `X` values round-trip as supplied.
 
 ## Structure
 
-- **Mode:** composition. A marking is the set of metrics present in the vector.
+- A marking is the set of metrics present in the vector.
 - **Categories:** one per metric, each single-select. The eleven Base metrics are
   required; every other group is optional.
 - **Rollup:** `max` per metric, using the scheme's declared ranks. An explicit
@@ -108,8 +108,8 @@ What it carries:
   Unchanged otherwise.
 - One impact set becomes the 3.1 Confidentiality, Integrity, and Availability
   values: the subsequent-system set when it has more High values, otherwise the
-  vulnerable-system set. A tie goes to the vulnerable system. The set that
-  loses is omitted.
+  vulnerable-system set. A tie goes to the vulnerable system. The result lists
+  the values of the other set as not selected.
 - Exploit Maturity: Attacked becomes High, Proof-of-Concept stays
   Proof-of-Concept, and Unreported becomes U.
 

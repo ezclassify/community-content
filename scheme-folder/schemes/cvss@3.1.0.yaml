@@ -3,7 +3,7 @@ scheme:
   version: 3.1.0
   name: CVSS v3.1
   description: >
-    Common Vulnerability Scoring System (CVSS) v3.1 Base, Temporal, and Environmental Metrics as defined by FIRST.org. Encodes the full CVSS vector string including optional Temporal and Environmental metric groups.
+    Common Vulnerability Scoring System (CVSS) v3.1 Base metrics, Temporal metrics, and Environmental Security Requirements, as defined by FIRST.org. The Modified Base metrics are not included.
   guidance: >-
     The vector string is the transport form of an assessment: one value per metric, in a fixed order, short enough to paste into a ticket and machine readable on the other end. Source: FIRST CVSS v3.1 Specification Document, https://www.first.org/cvss/v3.1/specification-document.
   requirements:

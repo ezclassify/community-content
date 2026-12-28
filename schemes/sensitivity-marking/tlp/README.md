@@ -28,8 +28,7 @@ the most open to the most restricted:
 
 ## Structure
 
-- **Mode:** taxonomy. One marking carries exactly one level.
-- **Category:** `tlp_level` (required, single-select).
+- **Category:** `tlp_level`. Every marking carries exactly one level.
 - **Rollup:** `max`. Aggregating several markings keeps the most restrictive
   level, so a bundle marked `TLP:GREEN` and `TLP:RED` rolls up to `TLP:RED`.
 - **Render formats:** `default` (`TLP:RED`) and `short` (`RED`).

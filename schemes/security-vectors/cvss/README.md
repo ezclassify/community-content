@@ -38,7 +38,7 @@ sub-metrics are encoded.
 
 ## Structure
 
-- **Mode:** composition. A marking is the set of metrics present in the vector.
+- A marking is the set of metrics present in the vector.
 - **Categories:** one per metric (Base required, Temporal and Environmental
   optional), each single-select.
 - **Rollup:** `max` per metric, so aggregating several vectors keeps the
