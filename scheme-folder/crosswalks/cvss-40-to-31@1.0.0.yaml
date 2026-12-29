@@ -3,26 +3,27 @@ crosswalk:
   version: 1.0.0
   name: CVSS 4.0 to 3.1 FIRST-aligned derivation
   documentation: |-
-    CVSS 4.0 to CVSS 3.1, derived with the conversion rubric FIRST publishes in its CVSS FAQ
-    (https://www.first.org/cvss/faq). This file applies that rubric to EzClassify crosswalk
-    mappings and selections. It is not an official FIRST crosswalk, and FIRST does not
-    review or publish it.
+    CVSS 4.0 to CVSS 3.1. Scope and the Confidentiality, Integrity and Availability values
+    follow the conversion rubric FIRST publishes in its CVSS FAQ
+    (https://www.first.org/cvss/faq). The FAQ gives no rule for Attack Requirements, Exploit
+    Maturity or the Environmental metrics, so those decisions are this crosswalk's own. It is
+    not an official FIRST crosswalk, and FIRST does not review or publish it.
 
     A complete 4.0 Base vector translates to a complete 3.1 Base vector, plus Exploit Code
-    Maturity when the 4.0 vector carries Exploit Maturity. The rubric works across fields,
-    so three selections do the cross-field work: Attack Requirements folds into Attack
-    Complexity, Scope comes from subsequent-system impact, and one impact domain, vulnerable
-    system or subsequent system, becomes the 3.1 Confidentiality, Integrity and Availability
-    set. The 4.0 Supplemental metrics have no 3.1 field and come back as omissions.
+    Maturity when the 4.0 vector carries Exploit Maturity. Three selections do the cross-field
+    work: Attack Requirements folds into Attack Complexity, Scope comes from subsequent-system
+    impact, and one impact domain, vulnerable system or subsequent system, becomes the 3.1
+    Confidentiality, Integrity and Availability set. The domain with more High values is taken
+    as the higher one.
 
-    The rubric reads no 4.0 Environmental metric, so the Security Requirements, the Modified
-    Base metrics and every explicit Not Defined (X) value come back as omissions too. Only
-    the qualitative severity rating has no rule; it comes back unmapped, which makes the
+    The 4.0 Supplemental metrics have no 3.1 field and come back as omissions, as do the
+    Security Requirements, the Modified Base metrics and every explicit Not Defined (X) value.
+    Only the qualitative severity rating has no rule; it comes back unmapped, which makes the
     translation partial.
   description: Derive a complete CVSS 3.1 Base vector from the clearer CVSS 4.0 assessment data.
   guidance: >-
-    Apply FIRST’s published rubric programmatically: fold Attack Requirements into Attack Complexity, derive Scope from subsequent-system impact, and select one complete impact domain.
-  citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+    Derive the vector programmatically: fold Attack Requirements into Attack Complexity, derive Scope from subsequent-system impact, and select one complete impact domain.
+  citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
   source_scheme:
     id: cvss-v4
     version: 4.0.0
@@ -160,9 +161,9 @@ crosswalk:
         - category: exploit_code_maturity
           concept: E_H
       disposition: carry
-      reason: FIRST’s reverse rubric maps CVSS 4.0 Attacked to CVSS 3.1 High.
-      authority: FIRST CVSS SIG conversion rubric
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      reason: >-
+        Attacked and High are the most severe values of the two metrics. Pairing them is this crosswalk's own mapping choice.
+      authority: EzClassify community migration policy
     - id: carry-exploit-maturity-unreported
       source:
         category: exploit_maturity
@@ -171,9 +172,9 @@ crosswalk:
         - category: exploit_code_maturity
           concept: E_U
       disposition: carry
-      reason: FIRST’s reverse rubric maps the v4.0 U value to the v3.1 U value.
-      authority: FIRST CVSS SIG conversion rubric
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      reason: >-
+        Unreported and Unproven both mean no exploit code is known. Pairing them is this crosswalk's own mapping choice.
+      authority: EzClassify community migration policy
 
     - id: omit-safety-S_N
       source:
@@ -311,7 +312,7 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-safety-S_X
       source:
         category: safety
@@ -319,7 +320,7 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-automatable-AU_X
       source:
         category: automatable
@@ -327,7 +328,7 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-recovery-R_X
       source:
         category: recovery
@@ -335,7 +336,7 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-value_density-V_X
       source:
         category: value_density
@@ -343,7 +344,7 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-response_effort-RE_X
       source:
         category: response_effort
@@ -351,7 +352,7 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-provider_urgency-U_X
       source:
         category: provider_urgency
@@ -359,7 +360,7 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
 
     - id: omit-confidentiality_requirement-CR_X
       source:
@@ -368,31 +369,31 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-confidentiality_requirement-CR_H
       source:
         category: confidentiality_requirement
         concept: CR_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-confidentiality_requirement-CR_M
       source:
         category: confidentiality_requirement
         concept: CR_M
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-confidentiality_requirement-CR_L
       source:
         category: confidentiality_requirement
         concept: CR_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-integrity_requirement-IR_X
       source:
         category: integrity_requirement
@@ -400,31 +401,31 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-integrity_requirement-IR_H
       source:
         category: integrity_requirement
         concept: IR_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-integrity_requirement-IR_M
       source:
         category: integrity_requirement
         concept: IR_M
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-integrity_requirement-IR_L
       source:
         category: integrity_requirement
         concept: IR_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-availability_requirement-AR_X
       source:
         category: availability_requirement
@@ -432,31 +433,31 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-availability_requirement-AR_H
       source:
         category: availability_requirement
         concept: AR_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-availability_requirement-AR_M
       source:
         category: availability_requirement
         concept: AR_M
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-availability_requirement-AR_L
       source:
         category: availability_requirement
         concept: AR_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_attack_vector-MAV_X
       source:
         category: modified_attack_vector
@@ -464,39 +465,39 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_attack_vector-MAV_N
       source:
         category: modified_attack_vector
         concept: MAV_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_attack_vector-MAV_A
       source:
         category: modified_attack_vector
         concept: MAV_A
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_attack_vector-MAV_L
       source:
         category: modified_attack_vector
         concept: MAV_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_attack_vector-MAV_P
       source:
         category: modified_attack_vector
         concept: MAV_P
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_attack_complexity-MAC_X
       source:
         category: modified_attack_complexity
@@ -504,23 +505,23 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_attack_complexity-MAC_L
       source:
         category: modified_attack_complexity
         concept: MAC_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_attack_complexity-MAC_H
       source:
         category: modified_attack_complexity
         concept: MAC_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_attack_requirements-MAT_X
       source:
         category: modified_attack_requirements
@@ -528,23 +529,23 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_attack_requirements-MAT_N
       source:
         category: modified_attack_requirements
         concept: MAT_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_attack_requirements-MAT_P
       source:
         category: modified_attack_requirements
         concept: MAT_P
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_privileges_required-MPR_X
       source:
         category: modified_privileges_required
@@ -552,31 +553,31 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_privileges_required-MPR_N
       source:
         category: modified_privileges_required
         concept: MPR_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_privileges_required-MPR_L
       source:
         category: modified_privileges_required
         concept: MPR_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_privileges_required-MPR_H
       source:
         category: modified_privileges_required
         concept: MPR_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_user_interaction-MUI_X
       source:
         category: modified_user_interaction
@@ -584,31 +585,31 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_user_interaction-MUI_N
       source:
         category: modified_user_interaction
         concept: MUI_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_user_interaction-MUI_P
       source:
         category: modified_user_interaction
         concept: MUI_P
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_user_interaction-MUI_A
       source:
         category: modified_user_interaction
         concept: MUI_A
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_vc_impact-MVC_X
       source:
         category: modified_vc_impact
@@ -616,31 +617,31 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_vc_impact-MVC_H
       source:
         category: modified_vc_impact
         concept: MVC_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_vc_impact-MVC_L
       source:
         category: modified_vc_impact
         concept: MVC_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_vc_impact-MVC_N
       source:
         category: modified_vc_impact
         concept: MVC_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_vi_impact-MVI_X
       source:
         category: modified_vi_impact
@@ -648,31 +649,31 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_vi_impact-MVI_H
       source:
         category: modified_vi_impact
         concept: MVI_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_vi_impact-MVI_L
       source:
         category: modified_vi_impact
         concept: MVI_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_vi_impact-MVI_N
       source:
         category: modified_vi_impact
         concept: MVI_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_va_impact-MVA_X
       source:
         category: modified_va_impact
@@ -680,31 +681,31 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_va_impact-MVA_H
       source:
         category: modified_va_impact
         concept: MVA_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_va_impact-MVA_L
       source:
         category: modified_va_impact
         concept: MVA_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_va_impact-MVA_N
       source:
         category: modified_va_impact
         concept: MVA_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_sc_impact-MSC_X
       source:
         category: modified_sc_impact
@@ -712,31 +713,31 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_sc_impact-MSC_H
       source:
         category: modified_sc_impact
         concept: MSC_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_sc_impact-MSC_L
       source:
         category: modified_sc_impact
         concept: MSC_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_sc_impact-MSC_N
       source:
         category: modified_sc_impact
         concept: MSC_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_si_impact-MSI_X
       source:
         category: modified_si_impact
@@ -744,39 +745,39 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_si_impact-MSI_S
       source:
         category: modified_si_impact
         concept: MSI_S
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_si_impact-MSI_H
       source:
         category: modified_si_impact
         concept: MSI_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_si_impact-MSI_L
       source:
         category: modified_si_impact
         concept: MSI_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_si_impact-MSI_N
       source:
         category: modified_si_impact
         concept: MSI_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_sa_impact-MSA_X
       source:
         category: modified_sa_impact
@@ -784,39 +785,39 @@ crosswalk:
       disposition: omit
       reason: Not Defined is the same as leaving the metric out, so the 3.1 vector leaves it out.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: omit-modified_sa_impact-MSA_S
       source:
         category: modified_sa_impact
         concept: MSA_S
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_sa_impact-MSA_H
       source:
         category: modified_sa_impact
         concept: MSA_H
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_sa_impact-MSA_L
       source:
         category: modified_sa_impact
         concept: MSA_L
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
     - id: omit-modified_sa_impact-MSA_N
       source:
         category: modified_sa_impact
         concept: MSA_N
       disposition: omit
-      reason: FIRST's rubric derives the 3.1 vector from the 4.0 Base and Threat metrics only, so 4.0 Environmental metrics are not carried.
+      reason: >-
+        FIRST's published rubric gives no rule for Environmental metrics. Omitting them is this crosswalk's own mapping choice.
       authority: EzClassify community migration policy
-      citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
   selections:
     - id: derive-attack-complexity
       strategy: first-match
@@ -840,9 +841,10 @@ crosswalk:
           targets:
             - category: attack_complexity
               concept: AC_H
-          reason: CVSS 3.1 Attack Complexity is High when v4.0 AC is High or Attack Requirements is Present.
-          authority: FIRST CVSS SIG conversion rubric
-          citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+          reason: >-
+            CVSS 4.0 splits the 3.1 Attack Complexity definition into Attack Complexity and Attack Requirements, so High or Present in 4.0 is High in 3.1.
+          authority: EzClassify community migration policy
+          citation: https://www.first.org/cvss/v4.0/user-guide#New-Base-Metric-Attack-Requirements
         - id: low
           sources:
             - category: attack_complexity
@@ -852,9 +854,10 @@ crosswalk:
           targets:
             - category: attack_complexity
               concept: AC_L
-          reason: With Low v4.0 AC and no Attack Requirements, CVSS 3.1 Attack Complexity remains Low.
-          authority: FIRST CVSS SIG conversion rubric
-          citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+          reason: >-
+            CVSS 4.0 splits the 3.1 Attack Complexity definition into Attack Complexity and Attack Requirements, so Low with no Attack Requirements stays Low in 3.1.
+          authority: EzClassify community migration policy
+          citation: https://www.first.org/cvss/v4.0/user-guide#New-Base-Metric-Attack-Requirements
     - id: derive-scope
       strategy: first-match
       candidates:
@@ -878,14 +881,14 @@ crosswalk:
               concept: S_C
           reason: Any non-None subsequent-system impact derives CVSS 3.1 Scope:Changed.
           authority: FIRST CVSS SIG conversion rubric
-          citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+          citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
         - id: unchanged
           targets:
             - category: scope
               concept: S_U
           reason: With no subsequent-system impact, CVSS 3.1 Scope is Unchanged.
           authority: FIRST CVSS SIG conversion rubric
-          citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+          citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
     - id: select-impact-domain
       strategy: most-matches
       candidates:
@@ -908,7 +911,7 @@ crosswalk:
               disposition: carry
               reason: The vulnerable-system impact set wins the FIRST comparison; ties stay with this set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-vc_impact-VC_L
               source:
                 category: vc_impact
@@ -919,7 +922,7 @@ crosswalk:
               disposition: carry
               reason: The vulnerable-system impact set wins the FIRST comparison; ties stay with this set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-vc_impact-VC_N
               source:
                 category: vc_impact
@@ -930,7 +933,7 @@ crosswalk:
               disposition: carry
               reason: The vulnerable-system impact set wins the FIRST comparison; ties stay with this set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-vi_impact-VI_H
               source:
                 category: vi_impact
@@ -941,7 +944,7 @@ crosswalk:
               disposition: carry
               reason: The vulnerable-system impact set wins the FIRST comparison; ties stay with this set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-vi_impact-VI_L
               source:
                 category: vi_impact
@@ -952,7 +955,7 @@ crosswalk:
               disposition: carry
               reason: The vulnerable-system impact set wins the FIRST comparison; ties stay with this set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-vi_impact-VI_N
               source:
                 category: vi_impact
@@ -963,7 +966,7 @@ crosswalk:
               disposition: carry
               reason: The vulnerable-system impact set wins the FIRST comparison; ties stay with this set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-va_impact-VA_H
               source:
                 category: va_impact
@@ -974,7 +977,7 @@ crosswalk:
               disposition: carry
               reason: The vulnerable-system impact set wins the FIRST comparison; ties stay with this set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-va_impact-VA_L
               source:
                 category: va_impact
@@ -985,7 +988,7 @@ crosswalk:
               disposition: carry
               reason: The vulnerable-system impact set wins the FIRST comparison; ties stay with this set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-va_impact-VA_N
               source:
                 category: va_impact
@@ -996,11 +999,11 @@ crosswalk:
               disposition: carry
               reason: The vulnerable-system impact set wins the FIRST comparison; ties stay with this set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
           reason: >-
             This domain has at least as many High impacts; FIRST’s rubric breaks ties toward the vulnerable system.
           authority: FIRST CVSS SIG conversion rubric
-          citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+          citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
         - id: subsequent-system
           score:
             - category: sc_impact
@@ -1021,7 +1024,7 @@ crosswalk:
               reason: >-
                 The subsequent-system impact set has more High impacts and is emitted as the complete 3.1 CIA set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-sc_impact-SC_L
               source:
                 category: sc_impact
@@ -1033,7 +1036,7 @@ crosswalk:
               reason: >-
                 The subsequent-system impact set has more High impacts and is emitted as the complete 3.1 CIA set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-sc_impact-SC_N
               source:
                 category: sc_impact
@@ -1045,7 +1048,7 @@ crosswalk:
               reason: >-
                 The subsequent-system impact set has more High impacts and is emitted as the complete 3.1 CIA set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-si_impact-SI_H
               source:
                 category: si_impact
@@ -1057,7 +1060,7 @@ crosswalk:
               reason: >-
                 The subsequent-system impact set has more High impacts and is emitted as the complete 3.1 CIA set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-si_impact-SI_L
               source:
                 category: si_impact
@@ -1069,7 +1072,7 @@ crosswalk:
               reason: >-
                 The subsequent-system impact set has more High impacts and is emitted as the complete 3.1 CIA set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-si_impact-SI_N
               source:
                 category: si_impact
@@ -1081,7 +1084,7 @@ crosswalk:
               reason: >-
                 The subsequent-system impact set has more High impacts and is emitted as the complete 3.1 CIA set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-sa_impact-SA_H
               source:
                 category: sa_impact
@@ -1093,7 +1096,7 @@ crosswalk:
               reason: >-
                 The subsequent-system impact set has more High impacts and is emitted as the complete 3.1 CIA set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-sa_impact-SA_L
               source:
                 category: sa_impact
@@ -1105,7 +1108,7 @@ crosswalk:
               reason: >-
                 The subsequent-system impact set has more High impacts and is emitted as the complete 3.1 CIA set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
             - id: derive-sa_impact-SA_N
               source:
                 category: sa_impact
@@ -1117,7 +1120,7 @@ crosswalk:
               reason: >-
                 The subsequent-system impact set has more High impacts and is emitted as the complete 3.1 CIA set.
               authority: FIRST CVSS SIG conversion rubric
-              citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+              citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors
           reason: This domain has more High impacts than the vulnerable-system set.
           authority: FIRST CVSS SIG conversion rubric
-          citation: https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors
+          citation: https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors

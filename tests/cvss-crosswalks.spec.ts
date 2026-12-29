@@ -147,9 +147,9 @@ describe('crosswalk cvss-31-to-40 coverage', () => {
 })
 
 describe('crosswalk cvss-40-to-31 coverage', () => {
-  // The rubric derives the 3.1 vector from the Base and Threat metrics; every
-  // other metric value, Not Defined included, has an explicit omit. Only the
-  // qualitative severity rating has no rule, because it is not vector data.
+  // The 3.1 vector comes from the Base and Threat metrics; every other metric
+  // value, Not Defined included, has an explicit omit. Only the qualitative
+  // severity rating has no rule, because it is not vector data.
   it('decides every CVSS 4.0 metric value except the severity rating', () => {
     const decided = new Set(references(crosswalk('cvss-40-to-31@1.0.0.yaml')).source.map(key))
     const expected = [...declared(schemes['cvss-v4@4.0.0'])]

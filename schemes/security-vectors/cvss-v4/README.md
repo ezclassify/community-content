@@ -92,11 +92,12 @@ checks these cases.
 ## Crosswalks
 
 [`cvss-40-to-31`](../../../scheme-folder/crosswalks/cvss-40-to-31@1.0.0.yaml)
-derives a CVSS 3.1 vector from a 4.0 vector using the conversion rubric FIRST
-publishes in its
-[CVSS FAQ](https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors).
-The crosswalk applies that rubric. It is not an official FIRST crosswalk, and
-FIRST does not review it.
+derives a CVSS 3.1 vector from a 4.0 vector. Scope and impact follow the
+conversion rubric FIRST publishes in its
+[CVSS FAQ](https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors).
+The FAQ gives no rule for Attack Requirements, Exploit Maturity or the
+Environmental metrics, so those decisions are the crosswalk's own. It is not an
+official FIRST crosswalk, and FIRST does not review it.
 
 What it carries:
 
@@ -117,8 +118,7 @@ What it does not carry:
 
 - The Supplemental metrics are omitted, because 3.1 has no field for them.
 - The Environmental metrics, both the Security Requirements and the Modified
-  Base metrics, are omitted, because the rubric derives the 3.1 vector from
-  the Base and Threat metrics only.
+  Base metrics, are omitted. FIRST's rubric gives no rule for them.
 - Explicit Not Defined (`X`) values are omitted, since writing `X` means the
   same as leaving the metric out.
 - The qualitative severity rating has no rule. A translation that includes it
