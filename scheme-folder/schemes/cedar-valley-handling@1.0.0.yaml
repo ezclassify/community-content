@@ -26,7 +26,6 @@ scheme:
         position: 0
       - id: handling
         label: Handling
-        single: false
         sort: alphabetical
         rollup: union
         position: 1
@@ -158,7 +157,6 @@ scheme:
       category: handling
       max: 0
       message: PUBLIC is an approved public version and cannot carry handling instructions.
-  parse: {}
   render:
     color_from: level
     default: default

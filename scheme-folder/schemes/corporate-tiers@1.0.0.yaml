@@ -27,7 +27,6 @@ scheme:
         position: 0
       - id: caveat
         label: Handling Caveat
-        single: false
         rollup: union
         position: 1
     concepts:

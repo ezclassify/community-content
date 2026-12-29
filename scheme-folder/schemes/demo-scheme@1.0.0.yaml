@@ -15,7 +15,6 @@ scheme:
         position: 1
       - id: control
         label: Control
-        single: false
         rollup: union
         position: 2
     concepts:

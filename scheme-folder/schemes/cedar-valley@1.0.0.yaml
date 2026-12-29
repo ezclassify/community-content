@@ -35,25 +35,21 @@ scheme:
         position: 0
       - id: sensitive_content
         label: Sensitive content
-        single: false
         sort: alphabetical
         rollup: union
         position: 1
       - id: permitted_schools
         label: Permitted schools
-        single: false
         sort: alphabetical
         rollup: pipeline
         position: 2
       - id: allow_sharing_with
         label: Allow sharing with
-        single: false
         sort: alphabetical
         rollup: pipeline
         position: 3
       - id: handling
         label: Handling
-        single: false
         sort: alphabetical
         rollup: union
         position: 4
@@ -466,7 +462,6 @@ scheme:
               category: allow_sharing_with
         - then:
             union: true
-  parse: {}
   render:
     documentation: |-
       Separators belong to the fields that write them: `//` between categories

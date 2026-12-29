@@ -98,7 +98,6 @@ scheme:
         - CONFIDENTIAL
         - RESTRICTED
       message: Choose exactly one protection level.
-  parse: {}
   render:
     color_from: level
     default: default
@@ -108,8 +107,6 @@ scheme:
         view: default
         surface: marking
         mode: inline
-        separator: //
-        separator_aliases: [ ',' ]
         fields:
           - category: level
             separator: /
@@ -119,8 +116,6 @@ scheme:
         view: short
         surface: marking
         mode: inline
-        separator: //
-        separator_aliases: [ ',' ]
         fields:
           - category: level
             separator: /
@@ -130,7 +125,6 @@ scheme:
         view: long
         surface: marking
         mode: inline
-        separator: ' // '
         fields:
           - category: level
             separator: ', '

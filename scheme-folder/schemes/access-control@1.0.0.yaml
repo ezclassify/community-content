@@ -18,7 +18,6 @@ scheme:
         position: 0
       - id: compartment
         label: Compartment
-        single: false
         rollup: union
         position: 1
     concepts:
