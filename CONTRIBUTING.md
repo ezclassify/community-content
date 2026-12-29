@@ -221,7 +221,9 @@ how to write the marking under `render:`.
 
 This scheme requires exactly one level. `establishes: marking` makes the level
 necessary even for an empty marking and for each input to an aggregate.
-`single: true` limits the category to one value.
+`single: true` limits the category to one value. A marking with two levels gets
+one error that names both and proposes removing either one, so do not add an
+`exclusive` rule for the same values.
 
 ```yaml
 scheme:
