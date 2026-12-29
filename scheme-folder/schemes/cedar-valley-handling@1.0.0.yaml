@@ -141,15 +141,6 @@ scheme:
         categories:
           - handling
   rules:
-    - id: one-protection-level
-      name: One Protection Level
-      action: exclusive
-      target:
-        - PUBLIC
-        - INTERNAL
-        - CONFIDENTIAL
-        - RESTRICTED
-      message: Choose exactly one protection level.
     - id: public-has-no-handling
       name: Public Has No Handling Instructions
       when: PUBLIC

@@ -88,16 +88,6 @@ scheme:
           background: '#c62828'
           text: '#ffffff'
         rank: top
-  rules:
-    - id: one-protection-level
-      name: One Protection Level
-      action: exclusive
-      target:
-        - PUBLIC
-        - INTERNAL
-        - CONFIDENTIAL
-        - RESTRICTED
-      message: Choose exactly one protection level.
   render:
     color_from: level
     default: default

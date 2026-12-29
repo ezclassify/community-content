@@ -112,15 +112,6 @@ scheme:
         categories:
           - caveat
         position: 4
-  rules:
-    - action: exclusive
-      id: exclusive-tier
-      message: Only one sensitivity tier may be specified.
-      target:
-        - PUBLIC
-        - INTERNAL
-        - CONFIDENTIAL
-        - RESTRICTED
   render:
     default: default
     formats:
