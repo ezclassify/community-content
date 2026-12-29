@@ -133,7 +133,8 @@ crosswalk:
           concept: UI_N
       disposition: carry
       reason: No user interaction remains an explicit CVSS 4.0 value.
-      authority: https://www.first.org/cvss/v4.0/specification-document
+      authority: EzClassify community migration policy
+      citation: https://www.first.org/cvss/v4.0/specification-document#User-Interaction-UI
     - id: review-user-interaction-required
       source:
         category: user_interaction
@@ -145,7 +146,8 @@ crosswalk:
           concept: UI_A
       disposition: review
       reason: CVSS 4.0 splits Required into Passive and Active; the 3.1 value does not identify which one applies.
-      authority: https://www.first.org/cvss/v4.0/
+      authority: EzClassify community migration policy
+      citation: https://www.first.org/cvss/v4.0/
 
     - id: review-scope-S_U
       source:
@@ -262,7 +264,8 @@ crosswalk:
         concept: E_X
       disposition: omit
       reason: Not Defined is represented by omitting the optional CVSS 4.0 Exploit Maturity metric.
-      authority: https://www.first.org/cvss/v4.0/specification-document
+      authority: EzClassify community migration policy
+      citation: https://www.first.org/cvss/v4.0/specification-document#Vector-String
     - id: carry-exploit_code_maturity-E_P
       source:
         category: exploit_code_maturity
@@ -284,7 +287,8 @@ crosswalk:
       disposition: review
       reason: >-
         The U code changes from Unproven in 3.1 to Unreported in 4.0 and must be checked against the newer criteria.
-      authority: https://www.first.org/cvss/v4.0/specification-document
+      authority: EzClassify community migration policy
+      citation: https://www.first.org/cvss/v4.0/specification-document#Exploit-Maturity-E
     - id: review-exploit-maturity-functional
       source:
         category: exploit_code_maturity
@@ -296,7 +300,8 @@ crosswalk:
           concept: E_A
       disposition: review
       reason: CVSS 4.0 replaces Functional with evidence-based Proof-of-Concept or Attacked choices.
-      authority: https://www.first.org/cvss/v4.0/specification-document
+      authority: EzClassify community migration policy
+      citation: https://www.first.org/cvss/v4.0/specification-document#Exploit-Maturity-E
     - id: review-exploit-maturity-high
       source:
         category: exploit_code_maturity
@@ -307,7 +312,8 @@ crosswalk:
       disposition: review
       reason: >-
         CVSS 4.0 Attacked uses observed attack or exploitation-enablement criteria that a 3.1 High value alone does not prove.
-      authority: https://www.first.org/cvss/v4.0/specification-document
+      authority: EzClassify community migration policy
+      citation: https://www.first.org/cvss/v4.0/specification-document#Exploit-Maturity-E
     - id: omit-remediation_level-RL_X
       source:
         category: remediation_level
