@@ -67,8 +67,6 @@ scheme:
           default: PUBLIC
           short: P
           long: PUBLIC
-        aliases:
-          - public
         categories:
           - level
         color:
@@ -84,8 +82,6 @@ scheme:
           default: INTERNAL
           short: I
           long: INTERNAL
-        aliases:
-          - internal
         categories:
           - level
         color:
@@ -102,8 +98,6 @@ scheme:
           default: CONFIDENTIAL
           short: C
           long: CONFIDENTIAL
-        aliases:
-          - confidential
         categories:
           - level
         color:
@@ -121,8 +115,6 @@ scheme:
           default: RESTRICTED
           short: R
           long: RESTRICTED
-        aliases:
-          - restricted
         categories:
           - level
         color:
@@ -140,7 +132,6 @@ scheme:
           short: STUDENT
           long: STUDENT INFORMATION
         aliases:
-          - student information
           - student record
         categories:
           - sensitive_content
@@ -154,7 +145,6 @@ scheme:
           short: EMPLOYEE
           long: EMPLOYEE INFORMATION
         aliases:
-          - employee information
           - personnel
         categories:
           - sensitive_content
@@ -168,7 +158,6 @@ scheme:
           short: FINANCIAL
           long: FINANCIAL INFORMATION
         aliases:
-          - financial information
           - purchasing notes
         categories:
           - sensitive_content
@@ -182,7 +171,6 @@ scheme:
           short: ASSESSMENT
           long: SECURE ASSESSMENTS
         aliases:
-          - secure assessments
           - live exam
           - answer key
         categories:
@@ -197,7 +185,6 @@ scheme:
           short: SECURITY
           long: SECURITY INFORMATION
         aliases:
-          - security information
           - access code
         categories:
           - sensitive_content
@@ -211,9 +198,6 @@ scheme:
           default: ALL
           short: ALL
           long: ALL SCHOOLS
-        aliases:
-          - all
-          - all schools
         categories:
           - permitted_schools
         members:
@@ -231,9 +215,6 @@ scheme:
           default: OAKWOOD
           short: OAK
           long: OAKWOOD MIDDLE SCHOOL
-        aliases:
-          - oakwood
-          - oakwood middle school
         categories:
           - permitted_schools
       - id: PINECREST
@@ -246,9 +227,6 @@ scheme:
           default: PINECREST
           short: PINE
           long: PINECREST MIDDLE SCHOOL
-        aliases:
-          - pinecrest
-          - pinecrest middle school
         categories:
           - permitted_schools
       - id: RIVERSIDE
@@ -261,9 +239,6 @@ scheme:
           default: RIVERSIDE
           short: RIVER
           long: RIVERSIDE HIGH SCHOOL
-        aliases:
-          - riverside
-          - riverside high school
         categories:
           - permitted_schools
       - id: CEDAR_VALLEY_DISTRICT
@@ -276,7 +251,6 @@ scheme:
           default: CEDAR VALLEY DISTRICT
           short: DISTRICT
           long: CEDAR VALLEY DISTRICT
-        aliases: []
         categories:
           - allow_sharing_with
       - id: COMMONWEALTH_EDUCATION_DEPARTMENT
@@ -289,9 +263,6 @@ scheme:
           default: COMMONWEALTH EDUCATION DEPARTMENT
           short: EDUCATION DEPARTMENT
           long: COMMONWEALTH EDUCATION DEPARTMENT
-        aliases:
-          - commonwealth education department
-          - education department
         categories:
           - allow_sharing_with
       - id: STUDENT_TRANSPORTATION_SERVICES
@@ -319,7 +290,6 @@ scheme:
           short: NO FWD
           long: DO NOT FORWARD
         aliases:
-          - do not forward
           - no forward
         categories:
           - handling
@@ -333,9 +303,6 @@ scheme:
           default: REDACT BEFORE RELEASE
           short: REDACT
           long: REDACT BEFORE RELEASE
-        aliases:
-          - redact before release
-          - redact
         categories:
           - handling
       - id: KEEP_SEALED
@@ -347,9 +314,6 @@ scheme:
           default: KEEP SEALED
           short: SEALED
           long: KEEP SEALED
-        aliases:
-          - keep sealed
-          - sealed
         categories:
           - handling
       - id: COLLECT_AFTER_USE
@@ -361,9 +325,6 @@ scheme:
           default: COLLECT AFTER USE
           short: COLLECT
           long: COLLECT AFTER USE
-        aliases:
-          - collect after use
-          - collect
         categories:
           - handling
   rules:
