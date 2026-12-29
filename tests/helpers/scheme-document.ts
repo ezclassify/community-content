@@ -32,6 +32,7 @@ export interface AuthoredConcept {
   rank?: number
   position?: number
   views?: string | Record<string, string>
+  aliases?: string[]
   color?: { background: string; text: string }
 }
 

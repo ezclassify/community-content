@@ -167,6 +167,105 @@ testSuite:
         - { path: [valid], matcher: equals, value: true }
         - { path: [rendered], matcher: equals, value: None }
 
+    - id: vector-with-none-rating
+      description: >-
+        A report can give the qualitative rating under the vector. The bare word
+        is the rating, never a metric value, because a vector writes a metric as
+        its abbreviation, a colon and an abbreviated value.
+      operation: process
+      input:
+        marking: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nNone"
+      assertions:
+        - { path: [valid], matcher: equals, value: true }
+        - { path: [rendered], matcher: equals, value: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nNone" }
+        - path: [assertions]
+          matcher: contains
+          value: { conceptId: SEV_NONE, categoryId: severity }
+
+    - id: vector-with-low-rating
+      operation: process
+      input:
+        marking: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nLow"
+      assertions:
+        - { path: [valid], matcher: equals, value: true }
+        - { path: [rendered], matcher: equals, value: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nLow" }
+        - path: [assertions]
+          matcher: contains
+          value: { conceptId: SEV_LOW, categoryId: severity }
+
+    - id: vector-with-medium-rating
+      operation: process
+      input:
+        marking: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nMedium"
+      assertions:
+        - { path: [valid], matcher: equals, value: true }
+        - { path: [rendered], matcher: equals, value: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nMedium" }
+        - path: [assertions]
+          matcher: contains
+          value: { conceptId: SEV_MEDIUM, categoryId: severity }
+
+    - id: vector-with-high-rating
+      operation: process
+      input:
+        marking: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nHigh"
+      assertions:
+        - { path: [valid], matcher: equals, value: true }
+        - { path: [rendered], matcher: equals, value: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nHigh" }
+        - path: [assertions]
+          matcher: contains
+          value: { conceptId: SEV_HIGH, categoryId: severity }
+
+    - id: vector-with-critical-rating
+      operation: process
+      input:
+        marking: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nCritical"
+      assertions:
+        - { path: [valid], matcher: equals, value: true }
+        - { path: [rendered], matcher: equals, value: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nCritical" }
+        - path: [assertions]
+          matcher: contains
+          value: { conceptId: SEV_CRITICAL, categoryId: severity }
+
+    - id: two-ratings-offer-either
+      description: >-
+        One score has one rating. The rating comes from a score this scheme does
+        not calculate, so it does not choose between two: it offers to keep
+        either.
+      operation: process
+      input:
+        marking: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nHigh Medium"
+      assertions:
+        - { path: [valid], matcher: equals, value: false }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: severity } }
+        - { path: [errors, '1'], matcher: absent }
+        - { path: [proposedFixes], matcher: contains, value: { rendered: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nHigh" } }
+        - { path: [proposedFixes], matcher: contains, value: { rendered: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nMedium" } }
+
+    - id: critical-and-another-rating-offer-either
+      operation: process
+      input:
+        marking: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nCritical High"
+      assertions:
+        - { path: [valid], matcher: equals, value: false }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: severity } }
+        - { path: [errors, '1'], matcher: absent }
+        - { path: [proposedFixes], matcher: contains, value: { rendered: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nCritical" } }
+        - { path: [proposedFixes], matcher: contains, value: { rendered: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N\nHigh" } }
+
+    - id: bare-word-does-not-stand-for-a-metric
+      description: >-
+        High in place of Attack Complexity is not a metric value. The vector is
+        missing Attack Complexity.
+      operation: process
+      input:
+        marking: 'CVSS:4.0/AV:N/High/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N'
+      assertions:
+        - { path: [valid], matcher: equals, value: false }
+        - path: [errors]
+          matcher: contains
+          value: { kind: required-category, ruleId: base-metrics-required, categoryId: attack_complexity }
+        - { path: [assertions], matcher: excludes, value: { categoryId: attack_complexity } }
+
     - id: rating-without-a-scope
       description: Without a scope, even a recognized rating needs the Base metrics.
       operation: process

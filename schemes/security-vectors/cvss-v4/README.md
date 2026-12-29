@@ -73,6 +73,20 @@ format renders it by itself. To validate a rating alone, set `scope` to
 `severity`. Omitting the scope checks the entire marking, including all eleven
 Base metrics.
 
+A report can also give the rating on the line under the vector:
+
+```text
+CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
+High
+```
+
+A bare `None`, `Low`, `Medium` or `High` is always the rating. FIRST writes a
+metric in a vector as its abbreviation, a colon and an abbreviated value, so
+the bare word does not stand for a metric value. The `label` view shows these
+metric values as FIRST's tables do, for example `High (H)`. Two ratings are an
+error, and the scheme offers to keep either, because the rating comes from a
+score it does not calculate.
+
 ## Behavior
 
 The [behavior suite](../../../scheme-folder/test-suites/cvss-v4-tests@1.0.0.yaml)
@@ -86,6 +100,7 @@ checks these cases.
 - Threat and Supplemental metrics are optional, and a vector that carries them
   keeps them.
 - An undefined metric value, such as `AT:Z`, is refused.
+- A vector with any of the five ratings on the next line keeps both.
 - A lowercase vector normalizes to the canonical uppercase form, and the
   correction is recorded rather than silently applied.
 
