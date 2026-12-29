@@ -345,7 +345,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/E:A'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-exploit-maturity } }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: exploit_maturity } }
 
     - id: not-defined-conflicts-with-evaluated-s
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -354,7 +354,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/S:X/S:N'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-safety } }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: safety } }
 
     - id: not-defined-conflicts-with-evaluated-au
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -363,7 +363,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/AU:X/AU:N'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-automatable } }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: automatable } }
 
     - id: not-defined-conflicts-with-evaluated-r
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -372,7 +372,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/R:X/R:A'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-recovery } }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: recovery } }
 
     - id: not-defined-conflicts-with-evaluated-v
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -381,7 +381,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/V:X/V:D'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-value-density } }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: value_density } }
 
     - id: not-defined-conflicts-with-evaluated-re
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -390,7 +390,7 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/RE:X/RE:L'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-response-effort } }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: response_effort } }
 
     - id: not-defined-conflicts-with-evaluated-u
       description: X is a metric value, not permission to include two different values for the same metric.
@@ -399,4 +399,4 @@ testSuite:
         marking: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/U:X/U:Clear'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-provider-urgency } }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: provider_urgency } }

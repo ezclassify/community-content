@@ -102,16 +102,6 @@ scheme:
           background: '#000000'
           text: '#ff2b2b'
         rank: 4
-  rules:
-    - id: exclusive-tlp
-      action: exclusive
-      message: Only one TLP level may be specified
-      target:
-        - TLP_CLEAR
-        - TLP_GREEN
-        - TLP_AMBER
-        - TLP_AMBER_STRICT
-        - TLP_RED
   parse:
     normalize:
       - id: fix-case

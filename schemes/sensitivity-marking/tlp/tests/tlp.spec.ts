@@ -40,20 +40,6 @@ describe('TLP scheme document', () => {
     ])
   })
 
-  // A TLP marking is one label. The document says so twice: `single: true` on
-  // the category, and an exclusivity rule over the vocabulary. Both have to
-  // keep naming the same five concepts.
-  it('makes the five levels mutually exclusive', () => {
-    const exclusive = tlp.rule('exclusive-tlp')
-    expect(exclusive?.action).toBe('exclusive')
-    expect([...(exclusive?.target ?? [])].sort()).toEqual(
-      tlp
-        .conceptsIn('tlp_level')
-        .map((concept) => concept.id)
-        .sort(),
-    )
-  })
-
   it('ranks the levels from CLEAR up to RED', () => {
     const ranks = tlp.conceptsIn('tlp_level').map((concept) => [concept.id, concept.rank])
     expect(ranks).toEqual([

@@ -42,8 +42,8 @@ Two points that the levels above imply but are worth stating plainly:
 
 ## What the scheme encodes
 
-- One category, `tlp_level`, holding exactly one of the five concepts. The
-  labels are mutually exclusive, enforced by the `exclusive-tlp` rule.
+- One category, `tlp_level`, holding exactly one of the five concepts. A
+  marking with two labels is refused.
 - Rank order from `TLP:CLEAR` (0) up to `TLP:RED` (4), so a rollup across
   several inputs lands on the most restrictive label present.
 - `WHITE` and `TLP:WHITE` as aliases of `TLP:CLEAR`, because v1.0 material

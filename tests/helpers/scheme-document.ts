@@ -126,11 +126,6 @@ export class SchemeDocument {
   defaultViewsIn(categoryId: string): (string | undefined)[] {
     return this.conceptsIn(categoryId).map(defaultView)
   }
-
-  /** One rule by id, or `undefined` when it is not declared. */
-  rule(id: string): AuthoredRule | undefined {
-    return (this.scheme.rules ?? []).find((rule) => rule.id === id)
-  }
 }
 
 /**

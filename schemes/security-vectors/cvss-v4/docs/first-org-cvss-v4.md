@@ -64,8 +64,8 @@ CVSS-BT, CVSS-BE, and CVSS-BTE as the Threat and Environmental groups are added.
 
 ## What the scheme encodes
 
-- One category per metric, each holding exactly one value, with an exclusivity
-  rule so a vector cannot carry two values for the same metric.
+- One category per metric, each holding one value, so a vector cannot carry
+  two values for the same metric.
 - The eleven Base categories marked required, everything else optional.
 - Three render formats: `default` emits the full `CVSS:4.0/` vector, `metric`
   emits the bare metric letters, and `severity` emits the qualitative rating on

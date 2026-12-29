@@ -1,10 +1,10 @@
 /**
  * Document contract for the CVSS v3.1 scheme.
  *
- * These assertions read the vocabulary and the rule set straight from the
- * authored YAML. Vector-string round-trip and aggregation are engine behavior,
- * stated in the test suite `scheme-folder/test-suites/cvss-tests@1.0.0.yaml`,
- * which an EzClassify authoring runtime runs.
+ * These assertions read the vocabulary straight from the authored YAML.
+ * Vector-string round-trip and aggregation are engine behavior, stated in the
+ * test suite `scheme-folder/test-suites/cvss-tests@1.0.0.yaml`, which an
+ * EzClassify authoring runtime runs.
  */
 import {
   schemeDocument,
@@ -65,19 +65,6 @@ describe('CVSS v3.1 scheme document', () => {
         id: category.id,
         single: true,
         rollup: 'max',
-      })
-    }
-  })
-
-  it('gives every metric category its own exclusivity rule', () => {
-    const exclusive = (cvss.scheme.rules ?? []).filter((rule) => rule.action === 'exclusive')
-    expect(exclusive).toHaveLength(cvss.scheme.data.categories.length)
-
-    const ruled = new Set(exclusive.flatMap((rule) => rule.target ?? []))
-    for (const concept of cvss.concepts) {
-      expect({ concept: concept.id, ruled: ruled.has(concept.id) }).toEqual({
-        concept: concept.id,
-        ruled: true,
       })
     }
   })

@@ -71,19 +71,6 @@
 | availability_requirement | Availability Requirement (AR) | CVSS v3.1 Spec | Section 4.1 |
 
 ## Key Constraints
-| Constraint ID | Description | Source | Reference |
+| Constraint | Description | Source | Reference |
 |--------------|-------------|--------|-----------|
-| exclusive-av | Only one Attack Vector value | CVSS v3.1 Spec | Section 2.1.1 |
-| exclusive-ac | Only one Attack Complexity value | CVSS v3.1 Spec | Section 2.1.2 |
-| exclusive-pr | Only one Privileges Required value | CVSS v3.1 Spec | Section 2.1.3 |
-| exclusive-ui | Only one User Interaction value | CVSS v3.1 Spec | Section 2.1.4 |
-| exclusive-s | Only one Scope value | CVSS v3.1 Spec | Section 2.2 |
-| exclusive-c | Only one Confidentiality Impact value | CVSS v3.1 Spec | Section 2.3.1 |
-| exclusive-i | Only one Integrity Impact value | CVSS v3.1 Spec | Section 2.3.2 |
-| exclusive-a | Only one Availability Impact value | CVSS v3.1 Spec | Section 2.3.3 |
-| exclusive-e | Only one Exploit Code Maturity value | CVSS v3.1 Spec | Section 3.1 |
-| exclusive-rl | Only one Remediation Level value | CVSS v3.1 Spec | Section 3.2 |
-| exclusive-rc | Only one Report Confidence value | CVSS v3.1 Spec | Section 3.3 |
-| exclusive-cr | Only one Confidentiality Requirement value | CVSS v3.1 Spec | Section 4.1 |
-| exclusive-ir | Only one Integrity Requirement value | CVSS v3.1 Spec | Section 4.1 |
-| exclusive-ar | Only one Availability Requirement value | CVSS v3.1 Spec | Section 4.1 |
+| `single: true` on every category | A vector carries at most one value for each metric | CVSS v3.1 Spec | Section 6 |

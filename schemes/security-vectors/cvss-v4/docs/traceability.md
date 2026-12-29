@@ -167,38 +167,6 @@
 
 ## Key Constraints
 
-| Constraint ID | Description | Source | Reference |
+| Constraint | Description | Source | Reference |
 |---------------|-------------|--------|-----------|
-| exclusive-attack-vector | Only one Attack Vector value may be specified | CVSS v4.0 Spec | Section 2.1 |
-| exclusive-attack-complexity | Only one Attack Complexity value may be specified | CVSS v4.0 Spec | Section 2.1 |
-| exclusive-attack-requirements | Only one Attack Requirements value may be specified | CVSS v4.0 Spec | Section 2.1 |
-| exclusive-privileges-required | Only one Privileges Required value may be specified | CVSS v4.0 Spec | Section 2.1 |
-| exclusive-user-interaction | Only one User Interaction value may be specified | CVSS v4.0 Spec | Section 2.1 |
-| exclusive-vc | Only one Vulnerable System Confidentiality value may be specified | CVSS v4.0 Spec | Section 2.2 |
-| exclusive-vi | Only one Vulnerable System Integrity value may be specified | CVSS v4.0 Spec | Section 2.2 |
-| exclusive-va | Only one Vulnerable System Availability value may be specified | CVSS v4.0 Spec | Section 2.2 |
-| exclusive-sc | Only one Subsequent System Confidentiality value may be specified | CVSS v4.0 Spec | Section 2.2 |
-| exclusive-si | Only one Subsequent System Integrity value may be specified | CVSS v4.0 Spec | Section 2.2 |
-| exclusive-sa | Only one Subsequent System Availability value may be specified | CVSS v4.0 Spec | Section 2.2 |
-| exclusive-exploit-maturity | Only one Exploit Maturity value may be specified | CVSS v4.0 Spec | Section 3 |
-| exclusive-severity | Only one Severity value may be specified | CVSS v4.0 Spec | Section 6 |
-| exclusive-confidentiality-requirement | Only one Confidentiality Requirement value may be specified | CVSS v4.0 Spec | Section 4.1 |
-| exclusive-integrity-requirement | Only one Integrity Requirement value may be specified | CVSS v4.0 Spec | Section 4.1 |
-| exclusive-availability-requirement | Only one Availability Requirement value may be specified | CVSS v4.0 Spec | Section 4.1 |
-| exclusive-modified-attack-vector | Only one Modified Attack Vector value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-attack-complexity | Only one Modified Attack Complexity value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-attack-requirements | Only one Modified Attack Requirements value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-privileges-required | Only one Modified Privileges Required value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-user-interaction | Only one Modified User Interaction value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-vc | Only one Modified Vulnerable System Confidentiality value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-vi | Only one Modified Vulnerable System Integrity value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-va | Only one Modified Vulnerable System Availability value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-sc | Only one Modified Subsequent System Confidentiality value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-si | Only one Modified Subsequent System Integrity value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-modified-sa | Only one Modified Subsequent System Availability value may be specified | CVSS v4.0 Spec | Section 4.2 |
-| exclusive-safety | Only one Safety value may be specified | CVSS v4.0 Spec | Section 5 |
-| exclusive-automatable | Only one Automatable value may be specified | CVSS v4.0 Spec | Section 5 |
-| exclusive-recovery | Only one Recovery value may be specified | CVSS v4.0 Spec | Section 5 |
-| exclusive-value-density | Only one Value Density value may be specified | CVSS v4.0 Spec | Section 5 |
-| exclusive-response-effort | Only one Vulnerability Response Effort value may be specified | CVSS v4.0 Spec | Section 5 |
-| exclusive-provider-urgency | Only one Provider Urgency value may be specified | CVSS v4.0 Spec | Section 5 |
+| `single: true` on every category | A vector carries at most one value for each metric, and a rating is one level | CVSS v4.0 Spec | Sections 6 and 7 |

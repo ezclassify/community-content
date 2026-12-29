@@ -15,6 +15,6 @@
 | tlp_level | TLP Level | FIRST.org TLP v2.0 | Five-level sharing protocol |
 
 ## Key Constraints
-| Constraint ID | Description | Source | Reference |
+| Constraint | Description | Source | Reference |
 |--------------|-------------|--------|-----------|
-| exclusive-tlp | Only one TLP level may be specified | FIRST.org TLP v2.0 | Mutual exclusivity |
+| `single: true` on `tlp_level` | A marking carries one TLP label | FIRST.org TLP v2.0 | TLP Definitions |
