@@ -32,6 +32,7 @@ export interface AuthoredConcept {
   rank?: number
   position?: number
   views?: string | Record<string, string>
+  aliases?: string[]
   color?: { background: string; text: string }
 }
 
@@ -125,11 +126,6 @@ export class SchemeDocument {
   /** The default view of every concept in one category, in authored order. */
   defaultViewsIn(categoryId: string): (string | undefined)[] {
     return this.conceptsIn(categoryId).map(defaultView)
-  }
-
-  /** One rule by id, or `undefined` when it is not declared. */
-  rule(id: string): AuthoredRule | undefined {
-    return (this.scheme.rules ?? []).find((rule) => rule.id === id)
   }
 }
 

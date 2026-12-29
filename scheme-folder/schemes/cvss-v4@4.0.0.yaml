@@ -108,37 +108,37 @@ scheme:
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 20
+        position: 27
       - id: automatable
         label: Automatable (AU)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 21
+        position: 28
       - id: recovery
         label: Recovery (R)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 22
+        position: 29
       - id: value_density
         label: Value Density (V)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 23
+        position: 30
       - id: response_effort
         label: Vulnerability Response Effort (RE)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 24
+        position: 31
       - id: provider_urgency
         label: Provider Urgency (U)
         citation: FIRST CVSS v4.0 Specification Document, Section 5 (Supplemental Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 25
+        position: 32
       - id: confidentiality_requirement
         label: Confidentiality Requirement (CR)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.1 (Security Requirements), https://www.first.org/cvss/v4.0/specification-document
@@ -186,43 +186,43 @@ scheme:
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 26
+        position: 20
       - id: modified_vc_impact
         label: Modified Vulnerable System Confidentiality (MVC)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 27
+        position: 21
       - id: modified_vi_impact
         label: Modified Vulnerable System Integrity (MVI)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 28
+        position: 22
       - id: modified_va_impact
         label: Modified Vulnerable System Availability (MVA)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 29
+        position: 23
       - id: modified_sc_impact
         label: Modified Subsequent System Confidentiality (MSC)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 30
+        position: 24
       - id: modified_si_impact
         label: Modified Subsequent System Integrity (MSI)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 31
+        position: 25
       - id: modified_sa_impact
         label: Modified Subsequent System Availability (MSA)
         citation: FIRST CVSS v4.0 Specification Document, Section 4.2 (Modified Base Metrics), https://www.first.org/cvss/v4.0/specification-document
         single: true
         rollup: max
-        position: 32
+        position: 26
     concepts:
       - id: AV_N
         name: 'Attack Vector: Network'
@@ -234,7 +234,6 @@ scheme:
           metric: 'N'
           label: Network
         aliases:
-          - 'AV:N'
           - AV N
           - Attack Vector Network
         categories:
@@ -252,7 +251,6 @@ scheme:
           metric: A
           label: Adjacent
         aliases:
-          - 'AV:A'
           - AV A
           - Attack Vector Adjacent
         categories:
@@ -270,7 +268,6 @@ scheme:
           metric: L
           label: Local
         aliases:
-          - 'AV:L'
           - AV L
           - Attack Vector Local
         categories:
@@ -287,7 +284,6 @@ scheme:
           metric: P
           label: Physical
         aliases:
-          - 'AV:P'
           - AV P
           - Attack Vector Physical
         categories:
@@ -299,13 +295,12 @@ scheme:
         definition: >-
           No measurable extra work is needed beyond reaching the system to obtain a working exploit.
         guidance: >-
-          Select when no specialized access conditions or extenuating circumstances exist; the attack can be reliably reproduced at will.
+          Select when the attacker has no target-specific protection to get around and can expect repeatable success.
         views:
           default: 'AC:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'AC:L'
           - AC L
         categories:
           - attack_complexity
@@ -316,13 +311,12 @@ scheme:
         definition: >-
           A working exploit depends on evading or defeating a hardening measure that would otherwise block the attack.
         guidance: >-
-          Select when the attack requires the attacker to invest measurable effort in preparation or execution against the specific target, such as winning a race condition or performing target-specific reconnaissance.
+          Select when the attacker must defeat a protection that is in place, such as address space randomization, or first obtain a target-specific secret. A race condition belongs to Attack Requirements.
         views:
           default: 'AC:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'AC:H'
           - AC H
         categories:
           - attack_complexity
@@ -336,9 +330,8 @@ scheme:
         views:
           default: 'AT:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'AT:N'
           - AT N
         categories:
           - attack_requirements
@@ -355,7 +348,6 @@ scheme:
           metric: P
           label: Present
         aliases:
-          - 'AT:P'
           - AT P
         categories:
           - attack_requirements
@@ -369,9 +361,8 @@ scheme:
         views:
           default: 'PR:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'PR:N'
           - PR N
         categories:
           - privileges_required
@@ -386,9 +377,8 @@ scheme:
         views:
           default: 'PR:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'PR:L'
           - PR L
         categories:
           - privileges_required
@@ -403,9 +393,8 @@ scheme:
         views:
           default: 'PR:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'PR:H'
           - PR H
         categories:
           - privileges_required
@@ -419,9 +408,8 @@ scheme:
         views:
           default: 'UI:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'UI:N'
           - UI N
         categories:
           - user_interaction
@@ -438,7 +426,6 @@ scheme:
           metric: P
           label: Passive
         aliases:
-          - 'UI:P'
           - UI P
         categories:
           - user_interaction
@@ -455,7 +442,6 @@ scheme:
           metric: A
           label: Active
         aliases:
-          - 'UI:A'
           - UI A
         categories:
           - user_interaction
@@ -470,9 +456,8 @@ scheme:
         views:
           default: 'VC:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'VC:H'
           - VC H
         categories:
           - vc_impact
@@ -487,9 +472,8 @@ scheme:
         views:
           default: 'VC:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'VC:L'
           - VC L
         categories:
           - vc_impact
@@ -503,9 +487,8 @@ scheme:
         views:
           default: 'VC:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'VC:N'
           - VC N
         categories:
           - vc_impact
@@ -519,9 +502,8 @@ scheme:
         views:
           default: 'VI:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'VI:H'
           - VI H
         categories:
           - vi_impact
@@ -535,9 +517,8 @@ scheme:
         views:
           default: 'VI:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'VI:L'
           - VI L
         categories:
           - vi_impact
@@ -551,9 +532,8 @@ scheme:
         views:
           default: 'VI:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'VI:N'
           - VI N
         categories:
           - vi_impact
@@ -568,9 +548,8 @@ scheme:
         views:
           default: 'VA:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'VA:H'
           - VA H
         categories:
           - va_impact
@@ -585,9 +564,8 @@ scheme:
         views:
           default: 'VA:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'VA:L'
           - VA L
         categories:
           - va_impact
@@ -601,9 +579,8 @@ scheme:
         views:
           default: 'VA:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'VA:N'
           - VA N
         categories:
           - va_impact
@@ -618,9 +595,8 @@ scheme:
         views:
           default: 'SC:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'SC:H'
           - SC H
         categories:
           - sc_impact
@@ -635,9 +611,8 @@ scheme:
         views:
           default: 'SC:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'SC:L'
           - SC L
         categories:
           - sc_impact
@@ -651,9 +626,8 @@ scheme:
         views:
           default: 'SC:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'SC:N'
           - SC N
         categories:
           - sc_impact
@@ -667,9 +641,8 @@ scheme:
         views:
           default: 'SI:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'SI:H'
           - SI H
         categories:
           - si_impact
@@ -684,9 +657,8 @@ scheme:
         views:
           default: 'SI:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'SI:L'
           - SI L
         categories:
           - si_impact
@@ -700,9 +672,8 @@ scheme:
         views:
           default: 'SI:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'SI:N'
           - SI N
         categories:
           - si_impact
@@ -716,9 +687,8 @@ scheme:
         views:
           default: 'SA:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'SA:H'
           - SA H
         categories:
           - sa_impact
@@ -733,9 +703,8 @@ scheme:
         views:
           default: 'SA:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'SA:L'
           - SA L
         categories:
           - sa_impact
@@ -749,9 +718,8 @@ scheme:
         views:
           default: 'SA:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'SA:N'
           - SA N
         categories:
           - sa_impact
@@ -765,8 +733,6 @@ scheme:
           default: 'E:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'E:X'
         categories:
           - exploit_maturity
         position: -1
@@ -774,7 +740,7 @@ scheme:
       - id: E_A
         name: 'Exploit Maturity: Attacked'
         definition: >-
-          Exploit intelligence reports attacks in progress, with ready-made exploit tooling in circulation.
+          Exploit intelligence reports attacks on this vulnerability, attempted or successful, or ready-made tooling that simplifies them.
         guidance: >-
           Select when there is evidence of active exploitation in the wild or when weaponized exploit code is publicly available.
         views:
@@ -782,9 +748,7 @@ scheme:
           metric: A
           label: Attacked
         aliases:
-          - 'E:A'
           - E A
-          - Attacked
         categories:
           - exploit_maturity
         position: 3
@@ -792,16 +756,14 @@ scheme:
       - id: E_P
         name: 'Exploit Maturity: POC'
         definition: >-
-          Exploit intelligence reports public proof-of-concept code, or a practical demonstration is not feasible on most systems.
+          Exploit intelligence reports public proof-of-concept code, but no attacks and no ready-made tooling that simplifies them.
         guidance: Select when a proof-of-concept exists but no reliable weaponized exploit or active exploitation has been observed.
         views:
           default: 'E:P'
           metric: P
           label: POC
         aliases:
-          - 'E:P'
           - E P
-          - POC
         categories:
           - exploit_maturity
         position: 2
@@ -816,9 +778,7 @@ scheme:
           metric: U
           label: Unreported
         aliases:
-          - 'E:U'
           - E U
-          - Unreported
         categories:
           - exploit_maturity
         position: 1
@@ -830,9 +790,6 @@ scheme:
         views:
           default: Critical
           short: CRITICAL
-        aliases:
-          - Critical
-          - CRITICAL
         categories:
           - severity
         position: 4
@@ -844,9 +801,6 @@ scheme:
         views:
           default: High
           short: HIGH
-        aliases:
-          - High
-          - HIGH
         categories:
           - severity
         position: 3
@@ -859,8 +813,6 @@ scheme:
           default: Medium
           short: MEDIUM
         aliases:
-          - Medium
-          - MEDIUM
           - Med
         categories:
           - severity
@@ -873,9 +825,6 @@ scheme:
         views:
           default: Low
           short: LOW
-        aliases:
-          - Low
-          - LOW
         categories:
           - severity
         position: 1
@@ -887,9 +836,6 @@ scheme:
         views:
           default: None
           short: NONE
-        aliases:
-          - None
-          - NONE
         categories:
           - severity
         position: 0
@@ -902,8 +848,6 @@ scheme:
           default: 'S:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'S:X'
         categories:
           - safety
         position: -1
@@ -917,8 +861,6 @@ scheme:
           default: 'S:N'
           metric: 'N'
           label: Negligible
-        aliases:
-          - 'S:N'
         categories:
           - safety
         position: 0
@@ -933,8 +875,6 @@ scheme:
           default: 'S:P'
           metric: P
           label: Present
-        aliases:
-          - 'S:P'
         categories:
           - safety
         position: 1
@@ -947,8 +887,6 @@ scheme:
           default: 'AU:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'AU:X'
         categories:
           - automatable
         position: -1
@@ -963,8 +901,6 @@ scheme:
           default: 'AU:N'
           metric: 'N'
           label: 'No'
-        aliases:
-          - 'AU:N'
         categories:
           - automatable
         position: 0
@@ -979,8 +915,6 @@ scheme:
           default: 'AU:Y'
           metric: 'Y'
           label: 'Yes'
-        aliases:
-          - 'AU:Y'
         categories:
           - automatable
         position: 1
@@ -993,8 +927,6 @@ scheme:
           default: 'R:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'R:X'
         categories:
           - recovery
         position: -1
@@ -1008,8 +940,6 @@ scheme:
           default: 'R:A'
           metric: A
           label: Automatic
-        aliases:
-          - 'R:A'
         categories:
           - recovery
         position: 2
@@ -1024,8 +954,6 @@ scheme:
           default: 'R:U'
           metric: U
           label: User
-        aliases:
-          - 'R:U'
         categories:
           - recovery
         position: 1
@@ -1040,8 +968,6 @@ scheme:
           default: 'R:I'
           metric: I
           label: Irrecoverable
-        aliases:
-          - 'R:I'
         categories:
           - recovery
         position: 0
@@ -1054,8 +980,6 @@ scheme:
           default: 'V:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'V:X'
         categories:
           - value_density
         position: -1
@@ -1070,8 +994,6 @@ scheme:
           default: 'V:D'
           metric: D
           label: Diffuse
-        aliases:
-          - 'V:D'
         categories:
           - value_density
         position: 0
@@ -1086,8 +1008,6 @@ scheme:
           default: 'V:C'
           metric: C
           label: Concentrated
-        aliases:
-          - 'V:C'
         categories:
           - value_density
         position: 1
@@ -1100,8 +1020,6 @@ scheme:
           default: 'RE:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'RE:X'
         categories:
           - response_effort
         position: -1
@@ -1115,9 +1033,7 @@ scheme:
         views:
           default: 'RE:L'
           metric: L
-          label: Low
-        aliases:
-          - 'RE:L'
+          label: Low (L)
         categories:
           - response_effort
         position: 2
@@ -1132,8 +1048,6 @@ scheme:
           default: 'RE:M'
           metric: M
           label: Moderate
-        aliases:
-          - 'RE:M'
         categories:
           - response_effort
         position: 1
@@ -1147,9 +1061,7 @@ scheme:
         views:
           default: 'RE:H'
           metric: H
-          label: High
-        aliases:
-          - 'RE:H'
+          label: High (H)
         categories:
           - response_effort
         position: 0
@@ -1162,8 +1074,6 @@ scheme:
           default: 'U:X'
           metric: X
           label: Not Defined
-        aliases:
-          - 'U:X'
         categories:
           - provider_urgency
         position: -1
@@ -1179,7 +1089,6 @@ scheme:
           metric: Clear
           label: Clear
         aliases:
-          - 'U:Clear'
           - U Clear
         categories:
           - provider_urgency
@@ -1196,7 +1105,6 @@ scheme:
           metric: Green
           label: Green
         aliases:
-          - 'U:Green'
           - U Green
         categories:
           - provider_urgency
@@ -1213,7 +1121,6 @@ scheme:
           metric: Amber
           label: Amber
         aliases:
-          - 'U:Amber'
           - U Amber
         categories:
           - provider_urgency
@@ -1230,7 +1137,6 @@ scheme:
           metric: Red
           label: Red
         aliases:
-          - 'U:Red'
           - U Red
         categories:
           - provider_urgency
@@ -1239,14 +1145,13 @@ scheme:
       - id: CR_X
         name: 'Confidentiality Requirement: Not Defined'
         definition: >-
-          This metric value is not being used; the corresponding Base metric is left unmodified when computing the environmental score.
-        guidance: Select when the confidentiality requirement is unknown or the default assumption of Medium should apply.
+          There is not enough information to choose another value. Scoring treats Not Defined as High, the worst case.
+        guidance: Select when the confidentiality requirement is unknown.
         views:
           default: 'CR:X'
           metric: X
           label: Not Defined
         aliases:
-          - 'CR:X'
           - CR X
         categories:
           - confidentiality_requirement
@@ -1261,9 +1166,8 @@ scheme:
         views:
           default: 'CR:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'CR:H'
           - CR H
         categories:
           - confidentiality_requirement
@@ -1278,9 +1182,8 @@ scheme:
         views:
           default: 'CR:M'
           metric: M
-          label: Medium
+          label: Medium (M)
         aliases:
-          - 'CR:M'
           - CR M
         categories:
           - confidentiality_requirement
@@ -1295,9 +1198,8 @@ scheme:
         views:
           default: 'CR:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'CR:L'
           - CR L
         categories:
           - confidentiality_requirement
@@ -1306,14 +1208,13 @@ scheme:
       - id: IR_X
         name: 'Integrity Requirement: Not Defined'
         definition: >-
-          This metric value is not being used; the corresponding Base metric is left unmodified when computing the environmental score.
-        guidance: Select when the integrity requirement is unknown or the default assumption of Medium should apply.
+          There is not enough information to choose another value. Scoring treats Not Defined as High, the worst case.
+        guidance: Select when the integrity requirement is unknown.
         views:
           default: 'IR:X'
           metric: X
           label: Not Defined
         aliases:
-          - 'IR:X'
           - IR X
         categories:
           - integrity_requirement
@@ -1328,9 +1229,8 @@ scheme:
         views:
           default: 'IR:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'IR:H'
           - IR H
         categories:
           - integrity_requirement
@@ -1345,9 +1245,8 @@ scheme:
         views:
           default: 'IR:M'
           metric: M
-          label: Medium
+          label: Medium (M)
         aliases:
-          - 'IR:M'
           - IR M
         categories:
           - integrity_requirement
@@ -1362,9 +1261,8 @@ scheme:
         views:
           default: 'IR:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'IR:L'
           - IR L
         categories:
           - integrity_requirement
@@ -1373,14 +1271,13 @@ scheme:
       - id: AR_X
         name: 'Availability Requirement: Not Defined'
         definition: >-
-          This metric value is not being used; the corresponding Base metric is left unmodified when computing the environmental score.
-        guidance: Select when the availability requirement is unknown or the default assumption of Medium should apply.
+          There is not enough information to choose another value. Scoring treats Not Defined as High, the worst case.
+        guidance: Select when the availability requirement is unknown.
         views:
           default: 'AR:X'
           metric: X
           label: Not Defined
         aliases:
-          - 'AR:X'
           - AR X
         categories:
           - availability_requirement
@@ -1395,9 +1292,8 @@ scheme:
         views:
           default: 'AR:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'AR:H'
           - AR H
         categories:
           - availability_requirement
@@ -1412,9 +1308,8 @@ scheme:
         views:
           default: 'AR:M'
           metric: M
-          label: Medium
+          label: Medium (M)
         aliases:
-          - 'AR:M'
           - AR M
         categories:
           - availability_requirement
@@ -1429,9 +1324,8 @@ scheme:
         views:
           default: 'AR:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'AR:L'
           - AR L
         categories:
           - availability_requirement
@@ -1447,7 +1341,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MAV:X'
           - MAV X
         categories:
           - modified_attack_vector
@@ -1464,7 +1357,6 @@ scheme:
           metric: 'N'
           label: Network
         aliases:
-          - 'MAV:N'
           - MAV N
         categories:
           - modified_attack_vector
@@ -1481,7 +1373,6 @@ scheme:
           metric: A
           label: Adjacent
         aliases:
-          - 'MAV:A'
           - MAV A
         categories:
           - modified_attack_vector
@@ -1498,7 +1389,6 @@ scheme:
           metric: L
           label: Local
         aliases:
-          - 'MAV:L'
           - MAV L
         categories:
           - modified_attack_vector
@@ -1514,7 +1404,6 @@ scheme:
           metric: P
           label: Physical
         aliases:
-          - 'MAV:P'
           - MAV P
         categories:
           - modified_attack_vector
@@ -1530,7 +1419,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MAC:X'
           - MAC X
         categories:
           - modified_attack_complexity
@@ -1545,9 +1433,8 @@ scheme:
         views:
           default: 'MAC:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'MAC:L'
           - MAC L
         categories:
           - modified_attack_complexity
@@ -1562,9 +1449,8 @@ scheme:
         views:
           default: 'MAC:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'MAC:H'
           - MAC H
         categories:
           - modified_attack_complexity
@@ -1580,7 +1466,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MAT:X'
           - MAT X
         categories:
           - modified_attack_requirements
@@ -1595,9 +1480,8 @@ scheme:
         views:
           default: 'MAT:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'MAT:N'
           - MAT N
         categories:
           - modified_attack_requirements
@@ -1614,7 +1498,6 @@ scheme:
           metric: P
           label: Present
         aliases:
-          - 'MAT:P'
           - MAT P
         categories:
           - modified_attack_requirements
@@ -1630,7 +1513,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MPR:X'
           - MPR X
         categories:
           - modified_privileges_required
@@ -1645,9 +1527,8 @@ scheme:
         views:
           default: 'MPR:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'MPR:N'
           - MPR N
         categories:
           - modified_privileges_required
@@ -1662,9 +1543,8 @@ scheme:
         views:
           default: 'MPR:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'MPR:L'
           - MPR L
         categories:
           - modified_privileges_required
@@ -1679,9 +1559,8 @@ scheme:
         views:
           default: 'MPR:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'MPR:H'
           - MPR H
         categories:
           - modified_privileges_required
@@ -1697,7 +1576,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MUI:X'
           - MUI X
         categories:
           - modified_user_interaction
@@ -1711,9 +1589,8 @@ scheme:
         views:
           default: 'MUI:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'MUI:N'
           - MUI N
         categories:
           - modified_user_interaction
@@ -1730,7 +1607,6 @@ scheme:
           metric: P
           label: Passive
         aliases:
-          - 'MUI:P'
           - MUI P
         categories:
           - modified_user_interaction
@@ -1747,7 +1623,6 @@ scheme:
           metric: A
           label: Active
         aliases:
-          - 'MUI:A'
           - MUI A
         categories:
           - modified_user_interaction
@@ -1764,7 +1639,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MVC:X'
           - MVC X
         categories:
           - modified_vc_impact
@@ -1778,9 +1652,8 @@ scheme:
         views:
           default: 'MVC:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'MVC:H'
           - MVC H
         categories:
           - modified_vc_impact
@@ -1795,9 +1668,8 @@ scheme:
         views:
           default: 'MVC:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'MVC:L'
           - MVC L
         categories:
           - modified_vc_impact
@@ -1811,9 +1683,8 @@ scheme:
         views:
           default: 'MVC:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'MVC:N'
           - MVC N
         categories:
           - modified_vc_impact
@@ -1830,7 +1701,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MVI:X'
           - MVI X
         categories:
           - modified_vi_impact
@@ -1844,9 +1714,8 @@ scheme:
         views:
           default: 'MVI:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'MVI:H'
           - MVI H
         categories:
           - modified_vi_impact
@@ -1861,9 +1730,8 @@ scheme:
         views:
           default: 'MVI:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'MVI:L'
           - MVI L
         categories:
           - modified_vi_impact
@@ -1877,9 +1745,8 @@ scheme:
         views:
           default: 'MVI:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'MVI:N'
           - MVI N
         categories:
           - modified_vi_impact
@@ -1896,7 +1763,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MVA:X'
           - MVA X
         categories:
           - modified_va_impact
@@ -1910,9 +1776,8 @@ scheme:
         views:
           default: 'MVA:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'MVA:H'
           - MVA H
         categories:
           - modified_va_impact
@@ -1927,9 +1792,8 @@ scheme:
         views:
           default: 'MVA:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'MVA:L'
           - MVA L
         categories:
           - modified_va_impact
@@ -1943,9 +1807,8 @@ scheme:
         views:
           default: 'MVA:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'MVA:N'
           - MVA N
         categories:
           - modified_va_impact
@@ -1962,7 +1825,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MSC:X'
           - MSC X
         categories:
           - modified_sc_impact
@@ -1976,9 +1838,8 @@ scheme:
         views:
           default: 'MSC:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'MSC:H'
           - MSC H
         categories:
           - modified_sc_impact
@@ -1993,9 +1854,8 @@ scheme:
         views:
           default: 'MSC:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'MSC:L'
           - MSC L
         categories:
           - modified_sc_impact
@@ -2009,9 +1869,8 @@ scheme:
         views:
           default: 'MSC:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'MSC:N'
           - MSC N
         categories:
           - modified_sc_impact
@@ -2028,7 +1887,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MSI:X'
           - MSI X
         categories:
           - modified_si_impact
@@ -2045,7 +1903,6 @@ scheme:
           metric: S
           label: Safety
         aliases:
-          - 'MSI:S'
           - MSI S
         categories:
           - modified_si_impact
@@ -2059,9 +1916,8 @@ scheme:
         views:
           default: 'MSI:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'MSI:H'
           - MSI H
         categories:
           - modified_si_impact
@@ -2076,9 +1932,8 @@ scheme:
         views:
           default: 'MSI:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'MSI:L'
           - MSI L
         categories:
           - modified_si_impact
@@ -2092,9 +1947,8 @@ scheme:
         views:
           default: 'MSI:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'MSI:N'
           - MSI N
         categories:
           - modified_si_impact
@@ -2111,7 +1965,6 @@ scheme:
           metric: X
           label: Not Defined
         aliases:
-          - 'MSA:X'
           - MSA X
         categories:
           - modified_sa_impact
@@ -2128,7 +1981,6 @@ scheme:
           metric: S
           label: Safety
         aliases:
-          - 'MSA:S'
           - MSA S
         categories:
           - modified_sa_impact
@@ -2142,9 +1994,8 @@ scheme:
         views:
           default: 'MSA:H'
           metric: H
-          label: High
+          label: High (H)
         aliases:
-          - 'MSA:H'
           - MSA H
         categories:
           - modified_sa_impact
@@ -2159,9 +2010,8 @@ scheme:
         views:
           default: 'MSA:L'
           metric: L
-          label: Low
+          label: Low (L)
         aliases:
-          - 'MSA:L'
           - MSA L
         categories:
           - modified_sa_impact
@@ -2175,279 +2025,20 @@ scheme:
         views:
           default: 'MSA:N'
           metric: 'N'
-          label: None
+          label: None (N)
         aliases:
-          - 'MSA:N'
           - MSA N
         categories:
           - modified_sa_impact
         position: 1
         rank: 0
-  rules:
-    - id: exclusive-attack-vector
-      action: exclusive
-      message: Only one Attack Vector value may be specified
-      target:
-        - AV_N
-        - AV_A
-        - AV_L
-        - AV_P
-    - id: exclusive-attack-complexity
-      action: exclusive
-      message: Only one Attack Complexity value may be specified
-      target:
-        - AC_L
-        - AC_H
-    - id: exclusive-attack-requirements
-      action: exclusive
-      message: Only one Attack Requirements value may be specified
-      target:
-        - AT_N
-        - AT_P
-    - id: exclusive-privileges-required
-      action: exclusive
-      message: Only one Privileges Required value may be specified
-      target:
-        - PR_N
-        - PR_L
-        - PR_H
-    - id: exclusive-user-interaction
-      action: exclusive
-      message: Only one User Interaction value may be specified
-      target:
-        - UI_N
-        - UI_P
-        - UI_A
-    - id: exclusive-vc
-      action: exclusive
-      message: Only one Vulnerable System Confidentiality value may be specified
-      target:
-        - VC_H
-        - VC_L
-        - VC_N
-    - id: exclusive-vi
-      action: exclusive
-      message: Only one Vulnerable System Integrity value may be specified
-      target:
-        - VI_H
-        - VI_L
-        - VI_N
-    - id: exclusive-va
-      action: exclusive
-      message: Only one Vulnerable System Availability value may be specified
-      target:
-        - VA_H
-        - VA_L
-        - VA_N
-    - id: exclusive-sc
-      action: exclusive
-      message: Only one Subsequent System Confidentiality value may be specified
-      target:
-        - SC_H
-        - SC_L
-        - SC_N
-    - id: exclusive-si
-      action: exclusive
-      message: Only one Subsequent System Integrity value may be specified
-      target:
-        - SI_H
-        - SI_L
-        - SI_N
-    - id: exclusive-sa
-      action: exclusive
-      message: Only one Subsequent System Availability value may be specified
-      target:
-        - SA_H
-        - SA_L
-        - SA_N
-    - id: exclusive-exploit-maturity
-      action: exclusive
-      message: Only one Exploit Maturity value may be specified
-      target:
-        - E_X
-        - E_A
-        - E_P
-        - E_U
-    - id: exclusive-severity
-      action: exclusive
-      message: Only one Severity value may be specified
-      target:
-        - SEV_NONE
-        - SEV_LOW
-        - SEV_MEDIUM
-        - SEV_HIGH
-        - SEV_CRITICAL
-    - id: exclusive-confidentiality-requirement
-      action: exclusive
-      message: Only one Confidentiality Requirement value may be specified
-      target:
-        - CR_X
-        - CR_H
-        - CR_M
-        - CR_L
-    - id: exclusive-integrity-requirement
-      action: exclusive
-      message: Only one Integrity Requirement value may be specified
-      target:
-        - IR_X
-        - IR_H
-        - IR_M
-        - IR_L
-    - id: exclusive-availability-requirement
-      action: exclusive
-      message: Only one Availability Requirement value may be specified
-      target:
-        - AR_X
-        - AR_H
-        - AR_M
-        - AR_L
-    - id: exclusive-modified-attack-vector
-      action: exclusive
-      message: Only one Modified Attack Vector value may be specified
-      target:
-        - MAV_X
-        - MAV_N
-        - MAV_A
-        - MAV_L
-        - MAV_P
-    - id: exclusive-modified-attack-complexity
-      action: exclusive
-      message: Only one Modified Attack Complexity value may be specified
-      target:
-        - MAC_X
-        - MAC_L
-        - MAC_H
-    - id: exclusive-modified-attack-requirements
-      action: exclusive
-      message: Only one Modified Attack Requirements value may be specified
-      target:
-        - MAT_X
-        - MAT_N
-        - MAT_P
-    - id: exclusive-modified-privileges-required
-      action: exclusive
-      message: Only one Modified Privileges Required value may be specified
-      target:
-        - MPR_X
-        - MPR_N
-        - MPR_L
-        - MPR_H
-    - id: exclusive-modified-user-interaction
-      action: exclusive
-      message: Only one Modified User Interaction value may be specified
-      target:
-        - MUI_X
-        - MUI_N
-        - MUI_P
-        - MUI_A
-    - id: exclusive-modified-vc
-      action: exclusive
-      message: Only one Modified Vulnerable System Confidentiality value may be specified
-      target:
-        - MVC_X
-        - MVC_H
-        - MVC_L
-        - MVC_N
-    - id: exclusive-modified-vi
-      action: exclusive
-      message: Only one Modified Vulnerable System Integrity value may be specified
-      target:
-        - MVI_X
-        - MVI_H
-        - MVI_L
-        - MVI_N
-    - id: exclusive-modified-va
-      action: exclusive
-      message: Only one Modified Vulnerable System Availability value may be specified
-      target:
-        - MVA_X
-        - MVA_H
-        - MVA_L
-        - MVA_N
-    - id: exclusive-modified-sc
-      action: exclusive
-      message: Only one Modified Subsequent System Confidentiality value may be specified
-      target:
-        - MSC_X
-        - MSC_H
-        - MSC_L
-        - MSC_N
-    - id: exclusive-modified-si
-      action: exclusive
-      message: Only one Modified Subsequent System Integrity value may be specified
-      target:
-        - MSI_X
-        - MSI_S
-        - MSI_H
-        - MSI_L
-        - MSI_N
-    - id: exclusive-modified-sa
-      action: exclusive
-      message: Only one Modified Subsequent System Availability value may be specified
-      target:
-        - MSA_X
-        - MSA_S
-        - MSA_H
-        - MSA_L
-        - MSA_N
-    - id: exclusive-safety
-      action: exclusive
-      message: Only one Safety value may be specified
-      target:
-        - S_X
-        - S_N
-        - S_P
-    - id: exclusive-automatable
-      action: exclusive
-      message: Only one Automatable value may be specified
-      target:
-        - AU_X
-        - AU_N
-        - AU_Y
-    - id: exclusive-recovery
-      action: exclusive
-      message: Only one Recovery value may be specified
-      target:
-        - R_X
-        - R_A
-        - R_U
-        - R_I
-    - id: exclusive-value-density
-      action: exclusive
-      message: Only one Value Density value may be specified
-      target:
-        - V_X
-        - V_D
-        - V_C
-    - id: exclusive-response-effort
-      action: exclusive
-      message: Only one Vulnerability Response Effort value may be specified
-      target:
-        - RE_X
-        - RE_L
-        - RE_M
-        - RE_H
-    - id: exclusive-provider-urgency
-      action: exclusive
-      message: Only one Provider Urgency value may be specified
-      target:
-        - U_X
-        - U_CLEAR
-        - U_GREEN
-        - U_AMBER
-        - U_RED
   parse:
     normalize:
       - id: fix-case
         type: case
         description: CVSS metric values are uppercase
-        correction: upper
         explanation: Converted metric value to uppercase
         pattern: '(mav|mac|mat|mpr|mui|mvc|mvi|mva|msc|msi|msa|av|ac|at|pr|ui|vc|vi|va|sc|si|sa|cr|ir|ar|au|re|e|s|r|v|u):[a-z]'
-      - id: fix-redundant
-        type: dedup
-        description: Remove duplicate metric values
-        explanation: Removed duplicate CVSS metric value
   render:
     surface_separator: "\n"
     surfaces:
@@ -2525,7 +2116,6 @@ scheme:
         view: default
         surface: severity
         mode: inline
-        separator: ''
         fields:
           - category: severity
   default_scope: default

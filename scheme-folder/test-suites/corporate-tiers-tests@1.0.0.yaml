@@ -41,6 +41,18 @@ testSuite:
         - { path: [valid], matcher: equals, value: true }
         - { path: [rendered], matcher: equals, value: INTERNAL }
 
+    - id: two-tiers-are-refused
+      description: The tier category takes one value. Two tiers are one error, with a fix for each.
+      operation: process
+      input:
+        marking: PUBLIC//INTERNAL
+      assertions:
+        - { path: [valid], matcher: equals, value: false }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: tier } }
+        - { path: [errors, '1'], matcher: absent }
+        - { path: [proposedFixes], matcher: contains, value: { rendered: PUBLIC } }
+        - { path: [proposedFixes], matcher: contains, value: { rendered: INTERNAL } }
+
     - id: rollup-keeps-highest-tier-and-every-caveat
       description: The tier rolls up to the highest and caveats combine by union.
       operation: aggregate

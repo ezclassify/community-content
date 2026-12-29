@@ -7,13 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0-rc.0]
 
-First release candidate of `@ezclassify/schemes`. The compiled community
-catalog contains TLP, CVSS v3.1, CVSS v4.0, and the fictional Cedar Valley
-teaching schemes with their test suites.
+`@ezclassify/schemes` is the open catalog of marking schemes for EzClassify,
+licensed under Apache-2.0. Each scheme is a YAML document you can read, copy and
+edit. The catalog contains:
+
+- Traffic Light Protocol (TLP) 2.0.
+- Common Vulnerability Scoring System (CVSS) 3.1 and 4.0, with crosswalks between
+  the two.
+- Cedar Valley, a fictional school district whose schemes, guides and access
+  policies are worked examples for writing your own.
+
+```sh
+npm install @ezclassify/schemes@1.0.0-rc.0
+```
+
+To run a scheme, put its files in the content folder of an EzClassify Runtime.
+
+Documentation:
+[Authoring schemes](https://ezclassify.com/docs/authoring-schemes) ·
+[Content folder](https://ezclassify.com/docs/deploy-docker#content-folder)
+
+Things to know:
+
+- The package holds content and no engine. Running a scheme needs an EzClassify
+  Runtime.
+- The full CAPCO and CUI schemes are licensed content and are not in this package.
 
 ## [1.0.0]
 
-The first public release of the community scheme catalog, published as
+The first official release of the community scheme catalog, published as
 `@ezclassify/schemes`. Open-source marking schemes for EzClassify under
 Apache-2.0: three drawn from public standards, the Traffic Light Protocol
 (`tlp`), CVSS v3.1 (`cvss`), and CVSS v4.0 (`cvss-v4`), and three fictional

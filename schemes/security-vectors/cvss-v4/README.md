@@ -54,7 +54,7 @@ them as Not Defined for scoring. Explicit `X` values round-trip as supplied.
 
 ## Structure
 
-- **Mode:** composition. A marking is the set of metrics present in the vector.
+- A marking is the set of metrics present in the vector.
 - **Categories:** one per metric, each single-select. The eleven Base metrics are
   required; every other group is optional.
 - **Rollup:** `max` per metric, using the scheme's declared ranks. An explicit
@@ -73,6 +73,20 @@ format renders it by itself. To validate a rating alone, set `scope` to
 `severity`. Omitting the scope checks the entire marking, including all eleven
 Base metrics.
 
+A report can also give the rating on the line under the vector:
+
+```text
+CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
+High
+```
+
+A bare `None`, `Low`, `Medium` or `High` is always the rating. FIRST writes a
+metric in a vector as its abbreviation, a colon and an abbreviated value, so
+the bare word does not stand for a metric value. The `label` view shows these
+metric values as FIRST's tables do, for example `High (H)`. Two ratings are an
+error, and the scheme offers to keep either, because the rating comes from a
+score it does not calculate.
+
 ## Behavior
 
 The [behavior suite](../../../scheme-folder/test-suites/cvss-v4-tests@1.0.0.yaml)
@@ -86,17 +100,19 @@ checks these cases.
 - Threat and Supplemental metrics are optional, and a vector that carries them
   keeps them.
 - An undefined metric value, such as `AT:Z`, is refused.
+- A vector with any of the five ratings on the next line keeps both.
 - A lowercase vector normalizes to the canonical uppercase form, and the
   correction is recorded rather than silently applied.
 
 ## Crosswalks
 
 [`cvss-40-to-31`](../../../scheme-folder/crosswalks/cvss-40-to-31@1.0.0.yaml)
-derives a CVSS 3.1 vector from a 4.0 vector using the conversion rubric FIRST
-publishes in its
-[CVSS FAQ](https://www.first.org/cvss/faq#How-can-CVSS-v31-vectors-be-derived-from-v40-vectors).
-The crosswalk applies that rubric. It is not an official FIRST crosswalk, and
-FIRST does not review it.
+derives a CVSS 3.1 vector from a 4.0 vector. Scope and impact follow the
+conversion rubric FIRST publishes in its
+[CVSS FAQ](https://www.first.org/cvss/faq#How-can-CVSS-v3-1-vectors-be-derived-from-v4-0-vectors).
+The FAQ gives no rule for Attack Requirements, Exploit Maturity or the
+Environmental metrics, so those decisions are the crosswalk's own. It is not an
+official FIRST crosswalk, and FIRST does not review it.
 
 What it carries:
 
@@ -108,8 +124,8 @@ What it carries:
   Unchanged otherwise.
 - One impact set becomes the 3.1 Confidentiality, Integrity, and Availability
   values: the subsequent-system set when it has more High values, otherwise the
-  vulnerable-system set. A tie goes to the vulnerable system. The set that
-  loses is omitted.
+  vulnerable-system set. A tie goes to the vulnerable system. The result lists
+  the values of the other set as not selected.
 - Exploit Maturity: Attacked becomes High, Proof-of-Concept stays
   Proof-of-Concept, and Unreported becomes U.
 
@@ -117,8 +133,7 @@ What it does not carry:
 
 - The Supplemental metrics are omitted, because 3.1 has no field for them.
 - The Environmental metrics, both the Security Requirements and the Modified
-  Base metrics, are omitted, because the rubric derives the 3.1 vector from
-  the Base and Threat metrics only.
+  Base metrics, are omitted. FIRST's rubric gives no rule for them.
 - Explicit Not Defined (`X`) values are omitted, since writing `X` means the
   same as leaving the metric out.
 - The qualitative severity rating has no rule. A translation that includes it

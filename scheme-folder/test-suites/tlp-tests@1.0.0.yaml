@@ -49,8 +49,8 @@ testSuite:
         - { path: [valid], matcher: equals, value: true }
         - { path: [rendered], matcher: equals, value: 'TLP:AMBER+STRICT' }
 
-    - id: bare-color-alias
-      description: A bare level name resolves through the concept's aliases.
+    - id: bare-color
+      description: A bare level name is the short view of the label, and it reads back to the same level.
       operation: process
       input:
         marking: GREEN
@@ -72,7 +72,7 @@ testSuite:
         - { path: [assertions], matcher: contains, value: { conceptId: TLP_CLEAR } }
 
     - id: unknown-level-refused
-      description: TLP defines five labels. BLUE is not one of them.
+      description: BLUE is not a TLP label.
       operation: process
       input:
         marking: 'TLP:BLUE'
@@ -80,16 +80,19 @@ testSuite:
         - { path: [valid], matcher: equals, value: false }
         - { path: [assertions], matcher: equals, value: [] }
 
-    - id: two-levels-are-mutually-exclusive
+    - id: two-levels-are-refused
       description: >-
-        A document carries one TLP level. Two at once violates the exclusive
-        rule rather than silently keeping the higher one.
+        A document carries one TLP level. Two at once is an error; the scheme
+        does not silently keep the higher one.
       operation: process
       input:
         marking: 'TLP:RED TLP:GREEN'
       assertions:
         - { path: [valid], matcher: equals, value: false }
-        - { path: [errors], matcher: contains, value: { kind: rule, ruleId: exclusive-tlp } }
+        - { path: [errors], matcher: contains, value: { kind: single-category, categoryId: tlp_level } }
+        - { path: [errors, '1'], matcher: absent }
+        - { path: [proposedFixes], matcher: contains, value: { rendered: 'TLP:RED' } }
+        - { path: [proposedFixes], matcher: contains, value: { rendered: 'TLP:GREEN' } }
 
     - id: short-format-drops-the-prefix
       description: The short view is display-only; the level itself is unchanged.

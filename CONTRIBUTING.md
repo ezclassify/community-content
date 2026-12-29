@@ -80,6 +80,11 @@ EZCLASSIFY_AUTHORING_URL=http://127.0.0.1:3000 npm run test:behavior
 EZCLASSIFY_STAGE_PLAN=/path/to/stage/stage.json npm run test:behavior -- --report ./test-results/schemes.json
 ```
 
+The same run validates every example marking the repository's Markdown pages and
+definitions show, so a reader can paste any of them and get a valid result. It
+finds them by the text the scheme opens its markings with, such as `TLP:`. Put
+an invalid marking in a test suite, where the case says what is wrong with it.
+
 Every suite in the folder runs. A suite the runtime refuses to read, compose or
 run counts as a failure, and so does a run in which no case passes.
 
@@ -216,7 +221,9 @@ how to write the marking under `render:`.
 
 This scheme requires exactly one level. `establishes: marking` makes the level
 necessary even for an empty marking and for each input to an aggregate.
-`single: true` limits the category to one value.
+`single: true` limits the category to one value. A marking with two levels gets
+one error that names both and proposes removing either one, so do not add an
+`exclusive` rule for the same values.
 
 ```yaml
 scheme:
@@ -240,8 +247,6 @@ scheme:
               name: Low
               views:
                   default: LOW
-              aliases:
-                  - LOW
               categories:
                   - level
               position: 0
@@ -250,8 +255,6 @@ scheme:
               name: High
               views:
                   default: HIGH
-              aliases:
-                  - HIGH
               categories:
                   - level
               position: 1
@@ -263,7 +266,6 @@ scheme:
               view: default
               surface: default
               mode: inline
-              separator: ''
               fields:
                   - category: level
                     separator: ''

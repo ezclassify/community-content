@@ -47,7 +47,7 @@ soc --> UC4
 **Flow:**
 1. The analyst assesses the sensitivity of the content and the intended audience.
 2. The analyst selects a TLP level: TLP:CLEAR (no restriction), TLP:GREEN (community-wide), TLP:AMBER (organization and clients), TLP:AMBER+STRICT (organization only), or TLP:RED (named recipients only).
-3. The system validates that only one TLP level is selected (exclusive constraint).
+3. The system validates that only one TLP level is selected.
 4. The system renders the TLP marking (e.g., "TLP:AMBER+STRICT").
 5. The marking is embedded in the report header and metadata.
 **Postconditions:** The intelligence product carries a validated, machine-readable TLP marking.

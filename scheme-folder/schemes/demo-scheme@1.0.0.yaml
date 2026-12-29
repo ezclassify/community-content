@@ -15,7 +15,6 @@ scheme:
         position: 1
       - id: control
         label: Control
-        single: false
         rollup: union
         position: 2
     concepts:
@@ -23,8 +22,6 @@ scheme:
         name: Level A
         views:
           default: LEVEL-A
-        aliases:
-          - LEVEL-A
         categories:
           - level
         position: 1
@@ -33,8 +30,6 @@ scheme:
         name: Level B
         views:
           default: LEVEL-B
-        aliases:
-          - LEVEL-B
         categories:
           - level
         position: 2
@@ -43,8 +38,6 @@ scheme:
         name: Level C
         views:
           default: LEVEL-C
-        aliases:
-          - LEVEL-C
         categories:
           - level
         position: 3
@@ -53,8 +46,6 @@ scheme:
         name: Topology
         views:
           default: CTRL-TOPO
-        aliases:
-          - CTRL-TOPO
         categories:
           - control
         position: 1
@@ -62,8 +53,6 @@ scheme:
         name: Location
         views:
           default: CTRL-LOC
-        aliases:
-          - CTRL-LOC
         categories:
           - control
         position: 2

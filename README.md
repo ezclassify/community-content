@@ -90,9 +90,9 @@ The catalog includes public standards, three fictional Cedar Valley teaching sch
 | `cvss`    | CVSS v3.1 vector strings |
 | `cvss-v4` | CVSS v4.0 vector strings |
 
-Two crosswalks translate between them: `cvss-40-to-31` derives a 3.1 vector
-with FIRST's published rubric, and `cvss-31-to-40` is a partial migration aid
-that leaves most 4.0 metrics to an analyst. The [`cvss`](schemes/security-vectors/cvss/README.md#crosswalks)
+Two crosswalks translate between them: `cvss-40-to-31` derives a 3.1 vector,
+with FIRST's published rubric for Scope and impact, and `cvss-31-to-40` is a
+partial migration aid that leaves most 4.0 metrics to an analyst. The [`cvss`](schemes/security-vectors/cvss/README.md#crosswalks)
 and [`cvss-v4`](schemes/security-vectors/cvss-v4/README.md#crosswalks) READMEs
 say what each one carries.
 

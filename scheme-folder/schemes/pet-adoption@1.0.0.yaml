@@ -72,13 +72,13 @@ scheme:
   rules:
     - id: puppy-implies-dog
       when: PUPPY
-      action: require
+      action: add
       target: DOG
       category: animal
       explanation: Every puppy is a dog, so PUPPY listings are DOG listings too.
     - id: kitten-implies-cat
       when: KITTEN
-      action: require
+      action: add
       target: CAT
       category: animal
       explanation: Every kitten is a cat, so KITTEN listings are CAT listings too.

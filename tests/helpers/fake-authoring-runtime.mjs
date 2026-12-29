@@ -1,8 +1,8 @@
 /**
- * A stand-in for the authoring runtime's three routes, for the lane's own specs.
+ * A stand-in for the authoring runtime's four routes, for the lane's own specs.
  *
- * It answers like the real runtime: a health probe, the draft door and the
- * suite run. Every request is appended to the file `FAKE_LOG` names. It prints
+ * It answers like the real runtime: a health probe, the draft door, the suite
+ * run and the validation of one marking. Every request is appended to the file `FAKE_LOG` names. It prints
  * the JSON `listening` event the staged runtime prints; `FAKE_SPLIT_LISTENING=1`
  * writes that line in two pieces, broken inside the address, and
  * `FAKE_DECOY_LISTENING=1` first prints a JSON line of another event whose
@@ -10,7 +10,8 @@
  * stderr in two pieces, broken inside the first multi-byte character, and exit
  * 3 without listening. A suite named by
  * `FAKE_FAIL` reports one failed case; `FAKE_REFUSE_DRAFTS=1` answers every
- * draft with the 422 an uncomposable draft gets.
+ * draft with the 422 an uncomposable draft gets. The marking `FAKE_INVALID`
+ * names is answered as invalid.
  */
 import { appendFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -41,6 +42,11 @@ const server = createServer((request, response) => {
             return send(200, {
                 totals: { passed: 2, failed: failed ? 1 : 0, errored: 0, notEvaluated: 0 },
             });
+        }
+        if (/^\/v1\/ctx\/[^/]+\/0\.0\.0\/scheme\/validate$/.test(request.url)) {
+            const valid = body.marking !== process.env.FAKE_INVALID;
+            const errors = valid ? [] : [{ message: 'That value is not allowed here.' }];
+            return send(200, { result: { valid, errors } });
         }
         return send(404, { error: 'not_found' });
     });

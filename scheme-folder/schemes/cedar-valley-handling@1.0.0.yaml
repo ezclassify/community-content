@@ -26,7 +26,6 @@ scheme:
         position: 0
       - id: handling
         label: Handling
-        single: false
         sort: alphabetical
         rollup: union
         position: 1
@@ -40,8 +39,6 @@ scheme:
           default: PUBLIC
           short: P
           long: PUBLIC
-        aliases:
-          - public
         categories:
           - level
         color:
@@ -57,8 +54,6 @@ scheme:
           default: INTERNAL
           short: I
           long: INTERNAL
-        aliases:
-          - internal
         categories:
           - level
         color:
@@ -75,8 +70,6 @@ scheme:
           default: CONFIDENTIAL
           short: C
           long: CONFIDENTIAL
-        aliases:
-          - confidential
         categories:
           - level
         color:
@@ -94,8 +87,6 @@ scheme:
           default: RESTRICTED
           short: R
           long: RESTRICTED
-        aliases:
-          - restricted
         categories:
           - level
         color:
@@ -112,7 +103,6 @@ scheme:
           short: NO FWD
           long: DO NOT FORWARD
         aliases:
-          - do not forward
           - no forward
         categories:
           - handling
@@ -126,9 +116,6 @@ scheme:
           default: REDACT BEFORE RELEASE
           short: REDACT
           long: REDACT BEFORE RELEASE
-        aliases:
-          - redact before release
-          - redact
         categories:
           - handling
       - id: KEEP_SEALED
@@ -140,9 +127,6 @@ scheme:
           default: KEEP SEALED
           short: SEALED
           long: KEEP SEALED
-        aliases:
-          - keep sealed
-          - sealed
         categories:
           - handling
       - id: COLLECT_AFTER_USE
@@ -154,21 +138,9 @@ scheme:
           default: COLLECT AFTER USE
           short: COLLECT
           long: COLLECT AFTER USE
-        aliases:
-          - collect after use
-          - collect
         categories:
           - handling
   rules:
-    - id: one-protection-level
-      name: One Protection Level
-      action: exclusive
-      target:
-        - PUBLIC
-        - INTERNAL
-        - CONFIDENTIAL
-        - RESTRICTED
-      message: Choose exactly one protection level.
     - id: public-has-no-handling
       name: Public Has No Handling Instructions
       when: PUBLIC
@@ -176,12 +148,12 @@ scheme:
       category: handling
       max: 0
       message: PUBLIC is an approved public version and cannot carry handling instructions.
-  parse: {}
   render:
     color_from: level
     default: default
     formats:
       - id: default
+        documentation: Write the marking in full words.
         view: default
         surface: marking
         mode: inline
@@ -195,6 +167,7 @@ scheme:
             separator: /
             separator_aliases: [ ',' ]
       - id: short
+        documentation: Write the marking in abbreviations.
         view: short
         surface: marking
         mode: inline
@@ -208,6 +181,7 @@ scheme:
             separator: /
             separator_aliases: [ ',' ]
       - id: instructions
+        documentation: Write the marking in full words with space between its parts, for a reader to follow.
         view: long
         surface: marking
         mode: inline

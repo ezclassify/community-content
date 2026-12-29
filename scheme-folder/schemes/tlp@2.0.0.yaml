@@ -30,8 +30,6 @@ scheme:
           default: 'TLP:CLEAR'
           short: CLEAR
         aliases:
-          - CLEAR
-          - 'TLP:CLEAR'
           - WHITE
           - 'TLP:WHITE'
         categories:
@@ -50,9 +48,6 @@ scheme:
         views:
           default: 'TLP:GREEN'
           short: GREEN
-        aliases:
-          - GREEN
-          - 'TLP:GREEN'
         categories:
           - tlp_level
         color:
@@ -69,9 +64,6 @@ scheme:
         views:
           default: 'TLP:AMBER'
           short: AMBER
-        aliases:
-          - AMBER
-          - 'TLP:AMBER'
         categories:
           - tlp_level
         color:
@@ -88,9 +80,6 @@ scheme:
         views:
           default: 'TLP:AMBER+STRICT'
           short: AMBER+STRICT
-        aliases:
-          - AMBER+STRICT
-          - 'TLP:AMBER+STRICT'
         categories:
           - tlp_level
         color:
@@ -107,37 +96,19 @@ scheme:
         views:
           default: 'TLP:RED'
           short: RED
-        aliases:
-          - RED
-          - 'TLP:RED'
         categories:
           - tlp_level
         color:
           background: '#000000'
           text: '#ff2b2b'
         rank: 4
-  rules:
-    - id: exclusive-tlp
-      action: exclusive
-      message: Only one TLP level may be specified
-      target:
-        - TLP_CLEAR
-        - TLP_GREEN
-        - TLP_AMBER
-        - TLP_AMBER_STRICT
-        - TLP_RED
   parse:
     normalize:
       - id: fix-case
         type: case
         description: TLP levels are uppercase
-        correction: upper
         explanation: Converted TLP level to uppercase
         pattern: 'tlp[:\s]?(red|amber\+strict|amber|green|clear|white)'
-      - id: fix-redundant
-        type: dedup
-        description: Remove duplicate TLP levels
-        explanation: Removed duplicate TLP level
   render:
     color_from: tlp_level
     default: default
@@ -146,14 +117,12 @@ scheme:
         view: default
         surface: default
         mode: inline
-        separator: ''
         fields:
           - category: tlp_level
       - id: short
         view: short
         surface: default
         mode: inline
-        separator: ''
         fields:
           - category: tlp_level
   default_scope: default

@@ -5,9 +5,9 @@ testSuite:
   name: CVSS 4.0 to 3.1 crosswalk tests
   description: >-
     The cvss-40-to-31 derivation run on CVSS 4.0 vectors the cvss-v4 scheme
-    docs and suite already record. Each case checks the 3.1 vector FIRST's
-    published rubric gives, and every candidate of the three cross-field
-    selections is chosen at least once.
+    docs and suite already record. Each case checks the 3.1 vector the
+    crosswalk derives, and every candidate of the three cross-field selections
+    is chosen at least once.
   composition:
     scheme:
       id: cvss-v4
@@ -231,7 +231,7 @@ testSuite:
 
     - id: environmental-metrics-and-not-defined-values-omit
       description: >-
-        The rubric reads no Environmental metric, and an explicit Not Defined
+        The crosswalk omits Environmental metrics, and an explicit Not Defined
         value means the same as leaving the metric out. A vector that writes
         every optional metric as X still derives a complete, valid 3.1 Base
         vector, and each of those metrics is listed as omitted.

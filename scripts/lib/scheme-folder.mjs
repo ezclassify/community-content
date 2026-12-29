@@ -6,7 +6,7 @@
  * directory listing can prove: parse the YAML, check it against the published
  * JSON Schema through `@ezclassify/validator`, and do the file accounting.
  *
- * The EzClassify CLI runs the behavioral suites in
+ * An EzClassify authoring runtime runs the behavioral suites in
  * `scheme-folder/test-suites/` to check their asserted outcomes.
  * See CONTRIBUTING.md.
  *

@@ -10,7 +10,7 @@ TLP is not a classification scheme and carries no legal force. It is a sharing
 convention: the originator picks a label, and recipients are expected to honor
 the boundary that label sets.
 
-## The five levels
+## The levels
 
 Each marking is a single label drawn from one axis. The labels are ordered from
 the most open to the most restricted:
@@ -28,8 +28,7 @@ the most open to the most restricted:
 
 ## Structure
 
-- **Mode:** taxonomy. One marking carries exactly one level.
-- **Category:** `tlp_level` (required, single-select).
+- **Category:** `tlp_level`. Every marking carries exactly one level.
 - **Rollup:** `max`. Aggregating several markings keeps the most restrictive
   level, so a bundle marked `TLP:GREEN` and `TLP:RED` rolls up to `TLP:RED`.
 - **Render formats:** `default` (`TLP:RED`) and `short` (`RED`).
@@ -41,7 +40,7 @@ checks these cases.
 
 - `TLP:RED` round-trips unchanged.
 - `tlp:amber+strict` normalizes to `TLP:AMBER+STRICT`.
-- The alias `GREEN` resolves to `TLP:GREEN`.
+- `GREEN`, the short form, resolves to `TLP:GREEN`.
 - `TLP:WHITE`, retired in v2.0, resolves to `TLP:CLEAR`.
 - `TLP:RED` renders as `RED` in the `short` format.
 - `TLP:GREEN` aggregated with `TLP:RED` rolls up to `TLP:RED`.

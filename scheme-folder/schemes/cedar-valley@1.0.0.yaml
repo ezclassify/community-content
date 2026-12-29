@@ -35,26 +35,21 @@ scheme:
         position: 0
       - id: sensitive_content
         label: Sensitive content
-        single: false
         sort: alphabetical
         rollup: union
         position: 1
       - id: permitted_schools
         label: Permitted schools
-        single: false
         sort: alphabetical
-        collapse_groups: true
         rollup: pipeline
         position: 2
       - id: allow_sharing_with
         label: Allow sharing with
-        single: false
         sort: alphabetical
         rollup: pipeline
         position: 3
       - id: handling
         label: Handling
-        single: false
         sort: alphabetical
         rollup: union
         position: 4
@@ -68,8 +63,6 @@ scheme:
           default: PUBLIC
           short: P
           long: PUBLIC
-        aliases:
-          - public
         categories:
           - level
         color:
@@ -85,8 +78,6 @@ scheme:
           default: INTERNAL
           short: I
           long: INTERNAL
-        aliases:
-          - internal
         categories:
           - level
         color:
@@ -103,8 +94,6 @@ scheme:
           default: CONFIDENTIAL
           short: C
           long: CONFIDENTIAL
-        aliases:
-          - confidential
         categories:
           - level
         color:
@@ -122,8 +111,6 @@ scheme:
           default: RESTRICTED
           short: R
           long: RESTRICTED
-        aliases:
-          - restricted
         categories:
           - level
         color:
@@ -141,7 +128,6 @@ scheme:
           short: STUDENT
           long: STUDENT INFORMATION
         aliases:
-          - student information
           - student record
         categories:
           - sensitive_content
@@ -155,7 +141,6 @@ scheme:
           short: EMPLOYEE
           long: EMPLOYEE INFORMATION
         aliases:
-          - employee information
           - personnel
         categories:
           - sensitive_content
@@ -169,7 +154,6 @@ scheme:
           short: FINANCIAL
           long: FINANCIAL INFORMATION
         aliases:
-          - financial information
           - purchasing notes
         categories:
           - sensitive_content
@@ -183,7 +167,6 @@ scheme:
           short: ASSESSMENT
           long: SECURE ASSESSMENTS
         aliases:
-          - secure assessments
           - live exam
           - answer key
         categories:
@@ -198,7 +181,6 @@ scheme:
           short: SECURITY
           long: SECURITY INFORMATION
         aliases:
-          - security information
           - access code
         categories:
           - sensitive_content
@@ -207,20 +189,18 @@ scheme:
         definition: >-
           A finite group containing Oakwood Middle School, Pinecrest Middle School, and Riverside High School. It is not a wildcard or an access grant.
         guidance: >-
-          Use ALL by itself for a file permitted at all three schools. Combined markings retain only schools permitted by every contributing marking; permission for all three is displayed as ALL.
+          Use ALL by itself for a file permitted at all three schools. Combined markings retain only schools permitted by every contributing marking. A school or ALL is written when a contributing marking wrote it.
         views:
           default: ALL
           short: ALL
           long: ALL SCHOOLS
-        aliases:
-          - all
-          - all schools
         categories:
           - permitted_schools
         members:
           - OAKWOOD
           - PINECREST
           - RIVERSIDE
+        expandable: true
       - id: OAKWOOD
         name: Oakwood Middle School
         definition: >-
@@ -231,9 +211,6 @@ scheme:
           default: OAKWOOD
           short: OAK
           long: OAKWOOD MIDDLE SCHOOL
-        aliases:
-          - oakwood
-          - oakwood middle school
         categories:
           - permitted_schools
       - id: PINECREST
@@ -246,9 +223,6 @@ scheme:
           default: PINECREST
           short: PINE
           long: PINECREST MIDDLE SCHOOL
-        aliases:
-          - pinecrest
-          - pinecrest middle school
         categories:
           - permitted_schools
       - id: RIVERSIDE
@@ -261,9 +235,6 @@ scheme:
           default: RIVERSIDE
           short: RIVER
           long: RIVERSIDE HIGH SCHOOL
-        aliases:
-          - riverside
-          - riverside high school
         categories:
           - permitted_schools
       - id: CEDAR_VALLEY_DISTRICT
@@ -276,7 +247,6 @@ scheme:
           default: CEDAR VALLEY DISTRICT
           short: DISTRICT
           long: CEDAR VALLEY DISTRICT
-        aliases: []
         categories:
           - allow_sharing_with
       - id: COMMONWEALTH_EDUCATION_DEPARTMENT
@@ -289,9 +259,6 @@ scheme:
           default: COMMONWEALTH EDUCATION DEPARTMENT
           short: EDUCATION DEPARTMENT
           long: COMMONWEALTH EDUCATION DEPARTMENT
-        aliases:
-          - commonwealth education department
-          - education department
         categories:
           - allow_sharing_with
       - id: STUDENT_TRANSPORTATION_SERVICES
@@ -319,7 +286,6 @@ scheme:
           short: NO FWD
           long: DO NOT FORWARD
         aliases:
-          - do not forward
           - no forward
         categories:
           - handling
@@ -333,9 +299,6 @@ scheme:
           default: REDACT BEFORE RELEASE
           short: REDACT
           long: REDACT BEFORE RELEASE
-        aliases:
-          - redact before release
-          - redact
         categories:
           - handling
       - id: KEEP_SEALED
@@ -347,9 +310,6 @@ scheme:
           default: KEEP SEALED
           short: SEALED
           long: KEEP SEALED
-        aliases:
-          - keep sealed
-          - sealed
         categories:
           - handling
       - id: COLLECT_AFTER_USE
@@ -361,21 +321,9 @@ scheme:
           default: COLLECT AFTER USE
           short: COLLECT
           long: COLLECT AFTER USE
-        aliases:
-          - collect after use
-          - collect
         categories:
           - handling
   rules:
-    - id: one-protection-level
-      name: One Protection Level
-      action: exclusive
-      target:
-        - PUBLIC
-        - INTERNAL
-        - CONFIDENTIAL
-        - RESTRICTED
-      message: Choose exactly one protection level.
     - id: public-has-no-handling
       name: Public Has No Handling Instructions
       when: PUBLIC
@@ -437,7 +385,7 @@ scheme:
           - { category: level, has: INTERNAL }
           - { category: level, has: CONFIDENTIAL }
           - { category: level, has: RESTRICTED }
-      action: require
+      action: add
       category: allow_sharing_with
       target: CEDAR_VALLEY_DISTRICT
       explanation: >-
@@ -474,6 +422,7 @@ scheme:
         The district is implicit for nonpublic files; authors choose only additional external recipients.
   rollup_pipelines:
     - id: school-scope-intersection
+      name: School Scope
       categories:
         - permitted_schools
       explanation: >-
@@ -489,6 +438,7 @@ scheme:
         - then:
             union: true
     - id: external-sharing-intersection
+      name: External Sharing
       categories:
         - allow_sharing_with
       explanation: >-
@@ -503,7 +453,6 @@ scheme:
               category: allow_sharing_with
         - then:
             union: true
-  parse: {}
   render:
     documentation: |-
       Separators belong to the fields that write them: `//` between categories
@@ -514,6 +463,7 @@ scheme:
     default: long
     formats:
       - id: long
+        documentation: Write the marking in full words.
         surface: marking
         mode: inline
         view: default
@@ -536,6 +486,7 @@ scheme:
             separator: /
             separator_aliases: [ ',' ]
       - id: short
+        documentation: Write the marking in abbreviations.
         surface: marking
         mode: inline
         view: short
@@ -558,6 +509,7 @@ scheme:
             separator: /
             separator_aliases: [ ',' ]
       - id: instructions
+        documentation: Write the marking in full words with space between its parts, for a reader to follow.
         surface: marking
         mode: inline
         view: long

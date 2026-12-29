@@ -15,11 +15,11 @@ organization-to-organization sharing of incident and threat material, and it
 deliberately stays small enough to be understood without training.
 
 TLP is a sharing convention, not a security classification system. In FIRST's
-own words it is "not a 'control marking' or classification scheme"
+own words it is "not a formal classification scheme"
 ([FIRST, TLP v2.0](https://www.first.org/tlp/)). It carries no legal authority
 of its own, and it does not replace a classification marking where one applies.
 
-## The five labels
+## The labels
 
 Each label answers one question: who may the recipient pass this to?
 
@@ -42,8 +42,8 @@ Two points that the levels above imply but are worth stating plainly:
 
 ## What the scheme encodes
 
-- One category, `tlp_level`, holding exactly one of the five concepts. The
-  labels are mutually exclusive, enforced by the `exclusive-tlp` rule.
+- One category, `tlp_level`, holding exactly one of the five concepts. A
+  marking with two labels is refused.
 - Rank order from `TLP:CLEAR` (0) up to `TLP:RED` (4), so a rollup across
   several inputs lands on the most restrictive label present.
 - `WHITE` and `TLP:WHITE` as aliases of `TLP:CLEAR`, because v1.0 material

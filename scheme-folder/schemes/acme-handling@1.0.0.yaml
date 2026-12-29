@@ -51,7 +51,6 @@ scheme:
         mode: inline
         surface: default
         view: default
-        separator: ' '
         fields:
           - category: handling
             separator: ' '

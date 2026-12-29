@@ -60,12 +60,14 @@ CVSS-BT, CVSS-BE, and CVSS-BTE as the Threat and Environmental groups are added.
 - **The qualitative rating.** Critical, High, Medium, Low, and None are
   bands over the numeric score, not part of a vector string. The scheme carries
   them as their own `severity` category with its own render format, so a caller
-  can render the rating without polluting the vector.
+  can render the rating without polluting the vector. Section 6 makes the
+  rating optional next to a score, so the scheme reads it on its own line under
+  the vector and never requires it.
 
 ## What the scheme encodes
 
-- One category per metric, each holding exactly one value, with an exclusivity
-  rule so a vector cannot carry two values for the same metric.
+- One category per metric, each holding one value, so a vector cannot carry
+  two values for the same metric.
 - The eleven Base categories marked required, everything else optional.
 - Three render formats: `default` emits the full `CVSS:4.0/` vector, `metric`
   emits the bare metric letters, and `severity` emits the qualitative rating on

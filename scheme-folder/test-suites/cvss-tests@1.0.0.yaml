@@ -81,6 +81,24 @@ testSuite:
       assertions:
         - { path: [valid], matcher: equals, value: false }
 
+    - id: two-values-for-one-metric-refused
+      description: A vector carries each metric once. Two Attack Vector values are an error.
+      operation: process
+      input:
+        marking: 'CVSS:3.1/AV:N/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H'
+      assertions:
+        - { path: [valid], matcher: equals, value: false }
+        - path: [errors]
+          matcher: contains
+          value: { kind: single-category, categoryId: attack_vector }
+        - { path: [errors, '1'], matcher: absent }
+        - path: [proposedFixes]
+          matcher: contains
+          value: { rendered: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H' }
+        - path: [proposedFixes]
+          matcher: contains
+          value: { rendered: 'CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H' }
+
     - id: lowercase-vector-is-normalized
       description: >-
         Metric values are uppercase. A lowercase vector is a case correction,

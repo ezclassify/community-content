@@ -2,7 +2,7 @@
  * Version ordering for the folder tooling.
  *
  * `compareVersions` decides which version of a scheme the manifest calls
- * latest, and whether a CLI pin's tested version clears its declared minimum.
+ * latest.
  * The prerelease rule is the one that is easy to get wrong: a release candidate
  * must sort below the release it leads to, or a pin naming 1.0.0 would accept
  * 1.0.0-rc.1.

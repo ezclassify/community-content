@@ -3,7 +3,7 @@ scheme:
   version: 3.1.0
   name: CVSS v3.1
   description: >
-    Common Vulnerability Scoring System (CVSS) v3.1 Base, Temporal, and Environmental Metrics as defined by FIRST.org. Encodes the full CVSS vector string including optional Temporal and Environmental metric groups.
+    Common Vulnerability Scoring System (CVSS) v3.1 Base metrics, Temporal metrics, and Environmental Security Requirements, as defined by FIRST.org. The Modified Base metrics are not included.
   guidance: >-
     The vector string is the transport form of an assessment: one value per metric, in a fixed order, short enough to paste into a ticket and machine readable on the other end. Source: FIRST CVSS v3.1 Specification Document, https://www.first.org/cvss/v3.1/specification-document.
   requirements:
@@ -93,13 +93,13 @@ scheme:
         position: 11
       - id: integrity_requirement
         label: Integrity Requirement (IR)
-        citation: FIRST CVSS v3.1 Specification Document, Section 4.2, https://www.first.org/cvss/v3.1/specification-document
+        citation: FIRST CVSS v3.1 Specification Document, Section 4.1, https://www.first.org/cvss/v3.1/specification-document
         single: true
         rollup: max
         position: 12
       - id: availability_requirement
         label: Availability Requirement (AR)
-        citation: FIRST CVSS v3.1 Specification Document, Section 4.3, https://www.first.org/cvss/v3.1/specification-document
+        citation: FIRST CVSS v3.1 Specification Document, Section 4.1, https://www.first.org/cvss/v3.1/specification-document
         single: true
         rollup: max
         position: 13
@@ -536,123 +536,13 @@ scheme:
           - availability_requirement
         position: 3
         rank: 4
-  rules:
-    - id: exclusive-av
-      action: exclusive
-      message: Only one Attack Vector value may be specified
-      target:
-        - AV_N
-        - AV_A
-        - AV_L
-        - AV_P
-    - id: exclusive-ac
-      action: exclusive
-      message: Only one Attack Complexity value may be specified
-      target:
-        - AC_L
-        - AC_H
-    - id: exclusive-pr
-      action: exclusive
-      message: Only one Privileges Required value may be specified
-      target:
-        - PR_N
-        - PR_L
-        - PR_H
-    - id: exclusive-ui
-      action: exclusive
-      message: Only one User Interaction value may be specified
-      target:
-        - UI_N
-        - UI_R
-    - id: exclusive-s
-      action: exclusive
-      message: Only one Scope value may be specified
-      target:
-        - S_U
-        - S_C
-    - id: exclusive-c
-      action: exclusive
-      message: Only one Confidentiality Impact value may be specified
-      target:
-        - C_N
-        - C_L
-        - C_H
-    - id: exclusive-i
-      action: exclusive
-      message: Only one Integrity Impact value may be specified
-      target:
-        - I_N
-        - I_L
-        - I_H
-    - id: exclusive-a
-      action: exclusive
-      message: Only one Availability Impact value may be specified
-      target:
-        - A_N
-        - A_L
-        - A_H
-    - id: exclusive-e
-      action: exclusive
-      message: Only one Exploit Code Maturity value may be specified
-      target:
-        - E_X
-        - E_U
-        - E_P
-        - E_F
-        - E_H
-    - id: exclusive-rl
-      action: exclusive
-      message: Only one Remediation Level value may be specified
-      target:
-        - RL_X
-        - RL_O
-        - RL_T
-        - RL_W
-        - RL_U
-    - id: exclusive-rc
-      action: exclusive
-      message: Only one Report Confidence value may be specified
-      target:
-        - RC_X
-        - RC_U
-        - RC_R
-        - RC_C
-    - id: exclusive-cr
-      action: exclusive
-      message: Only one Confidentiality Requirement value may be specified
-      target:
-        - CR_X
-        - CR_L
-        - CR_M
-        - CR_H
-    - id: exclusive-ir
-      action: exclusive
-      message: Only one Integrity Requirement value may be specified
-      target:
-        - IR_X
-        - IR_L
-        - IR_M
-        - IR_H
-    - id: exclusive-ar
-      action: exclusive
-      message: Only one Availability Requirement value may be specified
-      target:
-        - AR_X
-        - AR_L
-        - AR_M
-        - AR_H
   parse:
     normalize:
       - id: fix-case
         type: case
         description: CVSS metric values are uppercase
-        correction: upper
         explanation: Converted metric value to uppercase
         pattern: '(av|ac|pr|ui|s|c|i|a|e|rl|rc|cr|ir|ar):[a-z]'
-      - id: fix-redundant
-        type: dedup
-        description: Remove duplicate metric values
-        explanation: Removed duplicate metric value
   render:
     default: vector
     formats:

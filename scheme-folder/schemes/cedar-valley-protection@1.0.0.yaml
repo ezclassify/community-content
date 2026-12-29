@@ -34,8 +34,6 @@ scheme:
           default: PUBLIC
           short: P
           long: PUBLIC
-        aliases:
-          - public
         categories:
           - level
         color:
@@ -51,8 +49,6 @@ scheme:
           default: INTERNAL
           short: I
           long: INTERNAL
-        aliases:
-          - internal
         categories:
           - level
         color:
@@ -69,8 +65,6 @@ scheme:
           default: CONFIDENTIAL
           short: C
           long: CONFIDENTIAL
-        aliases:
-          - confidential
         categories:
           - level
         color:
@@ -88,54 +82,39 @@ scheme:
           default: RESTRICTED
           short: R
           long: RESTRICTED
-        aliases:
-          - restricted
         categories:
           - level
         color:
           background: '#c62828'
           text: '#ffffff'
         rank: top
-  rules:
-    - id: one-protection-level
-      name: One Protection Level
-      action: exclusive
-      target:
-        - PUBLIC
-        - INTERNAL
-        - CONFIDENTIAL
-        - RESTRICTED
-      message: Choose exactly one protection level.
-  parse: {}
   render:
     color_from: level
     default: default
     formats:
       - id: default
+        documentation: Write the marking in full words.
         view: default
         surface: marking
         mode: inline
-        separator: //
-        separator_aliases: [ ',' ]
         fields:
           - category: level
             separator: /
             separator_aliases: [ ',' ]
       - id: short
+        documentation: Write the marking in abbreviations.
         view: short
         surface: marking
         mode: inline
-        separator: //
-        separator_aliases: [ ',' ]
         fields:
           - category: level
             separator: /
             separator_aliases: [ ',' ]
       - id: instructions
+        documentation: Write the marking in full words with space between its parts, for a reader to follow.
         view: long
         surface: marking
         mode: inline
-        separator: ' // '
         fields:
           - category: level
             separator: ', '

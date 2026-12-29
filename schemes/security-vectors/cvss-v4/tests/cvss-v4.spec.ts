@@ -179,10 +179,28 @@ describe('CVSS v4.0 scheme document', () => {
     ])
   })
 
+  // A rating is written as a bare word on its own line. A metric spelled the same
+  // way would make that line ambiguous.
+  it('spells no metric value the way a severity rating is written', () => {
+    const spellings = (concept: (typeof cvssV4.concepts)[number]): string[] =>
+      [
+        ...[concept.views ?? {}].flatMap((views) =>
+          typeof views === 'string' ? [views] : Object.values(views),
+        ),
+        ...(concept.aliases ?? []),
+      ].map((text) => text.toLowerCase())
+    const ratings = new Set(cvssV4.conceptsIn('severity').flatMap(spellings))
+    expect(ratings.size).toBeGreaterThan(0)
+    const clashes = cvssV4.concepts
+      .filter((concept) => !concept.categories?.includes('severity'))
+      .filter((concept) => spellings(concept).some((text) => ratings.has(text)))
+      .map((concept) => concept.id)
+    expect(clashes).toEqual([])
+  })
+
   it('records a case correction for lowercase metric values', () => {
     const fixCase = cvssV4.scheme.parse?.normalize?.find((rule) => rule.id === 'fix-case')
     expect(fixCase).toBeDefined()
-    expect(fixCase?.correction).toBe('upper')
     const pattern = new RegExp(String(fixCase?.pattern))
     expect(pattern.test('av:n')).toBe(true)
     expect(pattern.test('msi:s')).toBe(true)

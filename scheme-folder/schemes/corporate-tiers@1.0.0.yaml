@@ -27,7 +27,6 @@ scheme:
         position: 0
       - id: caveat
         label: Handling Caveat
-        single: false
         rollup: union
         position: 1
     concepts:
@@ -36,8 +35,6 @@ scheme:
         definition: Approved for public disclosure with no restriction.
         views:
           default: PUBLIC
-        aliases:
-          - public
         categories:
           - tier
         position: 1
@@ -48,7 +45,6 @@ scheme:
         views:
           default: INTERNAL
         aliases:
-          - internal
           - internal use only
         categories:
           - tier
@@ -59,8 +55,6 @@ scheme:
         definition: Information whose unauthorized disclosure would materially harm the organization.
         views:
           default: CONFIDENTIAL
-        aliases:
-          - confidential
         categories:
           - tier
         position: 3
@@ -73,7 +67,6 @@ scheme:
         views:
           default: RESTRICTED
         aliases:
-          - restricted
           - highly confidential
         categories:
           - tier
@@ -86,7 +79,6 @@ scheme:
           default: DO NOT FORWARD
         aliases:
           - dnf
-          - do not forward
         categories:
           - caveat
         position: 1
@@ -96,7 +88,6 @@ scheme:
         views:
           default: NEED TO KNOW
         aliases:
-          - need to know
           - ntk
         categories:
           - caveat
@@ -107,7 +98,6 @@ scheme:
         views:
           default: LEGAL HOLD
         aliases:
-          - legal hold
           - litigation hold
         categories:
           - caveat
@@ -119,20 +109,9 @@ scheme:
           obligations.
         views:
           default: CUSTOMER DATA
-        aliases:
-          - customer data
         categories:
           - caveat
         position: 4
-  rules:
-    - action: exclusive
-      id: exclusive-tier
-      message: Only one sensitivity tier may be specified.
-      target:
-        - PUBLIC
-        - INTERNAL
-        - CONFIDENTIAL
-        - RESTRICTED
   render:
     default: default
     formats:
